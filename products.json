@@ -1,0 +1,6 @@
+{
+  "_note": "Server-side catalog = the source of truth for prices and weights. Keep ids in sync with data-id on the product buttons in index.html. price is SEK, weightG is grams.",
+  "p1": { "name": "Produkt 1", "price": 0, "weightG": 400 },
+  "p2": { "name": "Produkt 2", "price": 0, "weightG": 400 },
+  "p3": { "name": "Produkt 3", "price": 0, "weightG": 400 }
+}

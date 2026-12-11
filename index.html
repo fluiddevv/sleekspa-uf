@@ -167,6 +167,17 @@
   .co-msg { margin-top:14px; font-size:12px; color:var(--text); text-align:center; line-height:1.6; }
   .co-msg.err { color:#d9806e; }
 
+  .sw-lead { font-size:14px; line-height:1.7; color:var(--text); margin:18px 0; }
+  .sw-qr { display:flex; justify-content:center; margin:8px 0 16px; min-height:40px; }
+  .sw-qr img { background:#fff; padding:8px; }
+  .sw-open { display:none; margin-bottom:18px; }
+  @media (max-width:1024px), (pointer:coarse) { .sw-open { display:block; } }
+  .sw-details { margin:0 0 6px; border:1px solid rgba(201,168,122,.2); }
+  .sw-details div { display:flex; justify-content:space-between; align-items:center; padding:13px 16px; border-bottom:1px solid rgba(255,255,255,.05); }
+  .sw-details div:last-child { border-bottom:none; }
+  .sw-details dt { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-dim); }
+  .sw-details dd { font-size:18px; color:var(--cream); font-family:'Cormorant Garamond',serif; letter-spacing:.04em; user-select:all; }
+
   @media (max-width:1024px) {
     nav, nav.scrolled { padding:20px 28px; }
     .nav-links { display:none; }
@@ -249,6 +260,31 @@
     <button type="submit" class="cart-checkout" style="margin-top:20px" data-i18n="co_submit"></button>
     <p class="co-msg" id="coMsg" role="status"></p>
   </form>
+ </div>
+ <div class="co-view" id="swView" hidden>
+  <div class="cart-head"><button type="button" class="co-back" id="swBack" aria-label="Back">&larr;</button><h3 class="co-head-title">Swish</h3><button type="button" class="cart-close" id="swClose" aria-label="Close">&times;</button></div>
+  <div class="co-body">
+    <p class="sw-lead" data-i18n="sw_lead"></p>
+    <div class="sw-qr"><img id="swQr" alt="Swish QR" width="240" height="240" hidden><p id="swQrFail" class="co-hint" hidden data-i18n="sw_qr_fail"></p></div>
+    <a id="swOpen" class="btn-card sw-open" href="#" data-i18n="sw_open"></a>
+    <dl class="sw-details">
+      <div><dt data-i18n="sw_number"></dt><dd id="swNumber"></dd></div>
+      <div><dt data-i18n="sw_amount"></dt><dd id="swAmount"></dd></div>
+      <div><dt data-i18n="sw_message"></dt><dd id="swRef"></dd></div>
+    </dl>
+    <p class="co-hint" data-i18n="sw_warn"></p>
+    <button type="button" class="cart-checkout" id="swDone" data-i18n="sw_done"></button>
+    <p class="co-msg" id="swMsg" role="status"></p>
+  </div>
+ </div>
+ <div class="co-view" id="doneView" hidden>
+  <div class="cart-head"><h3 class="co-head-title" data-i18n="ord_title"></h3><button type="button" class="cart-close" id="doneClose" aria-label="Close">&times;</button></div>
+  <div class="co-body">
+    <p class="sw-lead" data-i18n="ord_text"></p>
+    <dl class="sw-details"><div><dt data-i18n="sw_message"></dt><dd id="doneRef"></dd></div><div><dt data-i18n="sw_amount"></dt><dd id="doneAmount"></dd></div></dl>
+    <p class="co-hint" id="doneWarn" hidden data-i18n="ord_mail_warn"></p>
+    <button type="button" class="cart-checkout" id="doneBtn" data-i18n="ord_close"></button>
+  </div>
  </div>
 </aside>
 
@@ -374,7 +410,11 @@ const I18N = {
     co_postal:'Postnummer', co_postal_hint:'Ange ditt postnummer (5 siffror) för att se fraktalternativ.', co_bad_postal:'Ogiltigt svenskt postnummer – använd formatet 123 45.',
     co_parcels:'skickas i {n} paket', co_weight:'Totalvikt {g}',
     co_street:'Gatuadress', co_city:'Ort', co_shipping:'Frakt',
-    co_submit:'Granska beställning', co_done:'Beställningen är klar att betala – totalt {total}. Betalning är inte aktiverad ännu.',
+    co_submit:'Fortsätt till Swish-betalning',
+    sw_lead:'Öppna Swish och skanna QR-koden, eller swisha manuellt till numret nedan. Beloppet och meddelandet måste vara exakt som visas.', sw_qr_fail:'QR-koden kunde inte laddas – swisha manuellt med uppgifterna nedan.',
+    sw_open:'Öppna Swish', sw_number:'Swish-nummer', sw_amount:'Belopp', sw_message:'Meddelande', sw_warn:'Skriv ordernumret som meddelande så att vi kan hitta din betalning.', sw_done:'Jag har genomfört Swish-betalningen',
+    ord_title:'Order mottagen', ord_text:'Order mottagen – väntar på verifiering av Swish-betalningen. Så fort vi bekräftat betalningen skickar vi din orderbekräftelse till din e-post.', ord_close:'Stäng', ord_mail_warn:'Obs: vi kunde inte skicka verifieringsmejlet just nu, men din order är sparad. Kontakta oss om du inte hör något.',
+    err_server:'Något gick fel. Försök igen om en stund.', api_swish_not_configured:'Swish är inte konfigurerat ännu.', api_zero_total:'Ordern har inget belopp att betala ännu.', api_rate_limited:'För många försök – vänta en minut.',
     err_name:'Ange ditt namn', err_email:'Ogiltig e-postadress', err_phone:'Ogiltigt telefonnummer', err_method:'Välj leveranssätt',
     err_postal:'Ogiltigt postnummer', err_street:'Ange gatuadress', err_city:'Ange ort',
     shop_now:'Handla Nu', discover:'Utforska Mer', scroll:'Rulla',
@@ -401,7 +441,11 @@ const I18N = {
     co_postal:'Postal code', co_postal_hint:'Enter your postal code (5 digits) to see shipping options.', co_bad_postal:'Invalid Swedish postal code – use the format 123 45.',
     co_parcels:'sent in {n} parcels', co_weight:'Total weight {g}',
     co_street:'Street address', co_city:'City', co_shipping:'Shipping',
-    co_submit:'Review order', co_done:'Order is ready for payment – total {total}. Payment is not enabled yet.',
+    co_submit:'Continue to Swish payment',
+    sw_lead:'Open Swish and scan the QR code, or pay manually to the number below. The amount and message must be exactly as shown.', sw_qr_fail:'The QR code could not be loaded – pay manually with the details below.',
+    sw_open:'Open Swish', sw_number:'Swish number', sw_amount:'Amount', sw_message:'Message', sw_warn:'Use the order number as the message so we can match your payment.', sw_done:'I have completed the Swish payment',
+    ord_title:'Order received', ord_text:'Order received — awaiting Swish payment verification. As soon as we have confirmed the payment we will email your order confirmation.', ord_close:'Close', ord_mail_warn:'Note: we could not send the verification email right now, but your order is saved. Contact us if you do not hear back.',
+    err_server:'Something went wrong. Please try again shortly.', api_swish_not_configured:'Swish is not configured yet.', api_zero_total:'The order has no amount to pay yet.', api_rate_limited:'Too many attempts – wait a minute.',
     err_name:'Enter your name', err_email:'Invalid email address', err_phone:'Invalid phone number', err_method:'Choose a delivery method',
     err_postal:'Invalid postal code', err_street:'Enter street address', err_city:'Enter city',
     shop_now:'Shop Now', discover:'Discover More', scroll:'Scroll',
@@ -464,7 +508,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   const co = { method: null, postal: null };
 
   function open(v) { drawer.classList.toggle('open', v); overlay.classList.toggle('open', v); drawer.setAttribute('aria-hidden', !v); if (!v) showView('cart'); }
-  function showView(v) { $('cartView').hidden = v !== 'cart'; $('coView').hidden = v !== 'co'; if (v === 'co') renderCheckout(); }
+  function showView(v) { for (const n of ['cart', 'co', 'sw', 'done']) $(n + 'View').hidden = n !== v; if (v === 'co') renderCheckout(); }
 
   function render() {
     const n = cart.reduce((a, i) => a + i.qty, 0);
@@ -516,33 +560,68 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   });
   $('coPostal').addEventListener('blur', e => { if (co.postal) e.target.value = co.postal; });
 
-  $('coForm').addEventListener('submit', e => {
+  /* ---------- Swish payment (order is created and priced on the server) ---------- */
+  let pending = null; // { reference, total, swish: { number, url } } - never contains the admin verification token
+  const api = async (path, body) => {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'http_' + r.status);
+    return j;
+  };
+  const apiError = e => { const k = 'api_' + e.message; const m = (I18N[document.documentElement.lang] || I18N.sv)[k]; return m || t('err_server'); };
+  const fmtNumber = n => /^07\d{8}$/.test(n) ? n.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4') : n.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+
+  $('coForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const errs = [], bad = [];
+    const errs = [];
     const need = (id, ok, key) => { $(id).classList.toggle('bad', !ok); if (!ok) errs.push(t(key)); };
     need('coName', $('coName').value.trim().length > 1, 'err_name');
     need('coEmail', /^\S+@\S+\.\S+$/.test($('coEmail').value.trim()), 'err_email');
     need('coPhone', phoneOk($('coPhone').value), 'err_phone');
     if (!co.method) errs.push(t('err_method'));
-    let ship = null;
     if (co.method === 'ship') {
       need('coPostal', !!co.postal, 'err_postal');
       need('coStreet', $('coStreet').value.trim().length > 2, 'err_street');
       need('coCity', $('coCity').value.trim().length > 1, 'err_city');
-      if (!errs.length) { const q = quote(); ship = { country: 'SE', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim(),
-        carrier: q.carrier, service: q.service, parcels: q.parcels, parcel_weight_g: q.parcelWeightG, price: q.price }; }
     }
     const msg = $('coMsg');
     if (errs.length) { msg.className = 'co-msg err'; msg.textContent = errs.join(' · '); return; }
-    const sc = shipCost();
-    const order = { currency: SC.config.currency, customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
-      delivery: co.method === 'pickup' ? { method: 'school_pickup' } : { method: 'ship', ...ship },
-      items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, weight_g: i.weight })), items_total: itemsTotal(), shipping_total: sc, total: itemsTotal() + sc,
-      weight_g: itemsWeight(), parcels: ship ? ship.parcels : 0 };
-    try { localStorage.setItem('sleekspa-last-order', JSON.stringify(order)); } catch (x) {}
-    console.log('Order ready for payment:', order);
-    msg.className = 'co-msg'; msg.textContent = t('co_done', { total: kr(order.total) });
+    const btn = e.submitter || $('coForm').querySelector('button[type=submit]');
+    btn.disabled = true; msg.className = 'co-msg'; msg.textContent = '';
+    try {
+      pending = await api('/api/orders/prepare', { lang: document.documentElement.lang,
+        customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
+        delivery: co.method === 'pickup' ? { method: 'pickup' } : { method: 'ship', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim() },
+        items: cart.map(i => ({ id: i.id, qty: i.qty })) });
+      showSwish();
+    } catch (x) { msg.className = 'co-msg err'; msg.textContent = apiError(x); }
+    btn.disabled = false;
   });
+
+  function showSwish() {
+    $('swNumber').textContent = fmtNumber(pending.swish.number);
+    $('swAmount').textContent = pending.total + ' SEK';
+    $('swRef').textContent = pending.reference;
+    $('swOpen').href = pending.swish.url;
+    $('swMsg').textContent = '';
+    const img = $('swQr'); img.hidden = true; $('swQrFail').hidden = true;
+    img.onload = () => { img.hidden = false; }; img.onerror = () => { $('swQrFail').hidden = false; };
+    img.src = '/api/orders/' + pending.reference + '/qr';
+    showView('sw');
+  }
+  $('swDone').addEventListener('click', async () => {
+    const btn = $('swDone'); btn.disabled = true; $('swMsg').className = 'co-msg'; $('swMsg').textContent = '';
+    try {
+      const r = await api('/api/orders/' + pending.reference + '/submit');
+      $('doneRef').textContent = r.reference; $('doneAmount').textContent = r.total + ' SEK'; $('doneWarn').hidden = r.adminNotified !== false;
+      cart = []; save(); render(); pending = null; showView('done');
+    } catch (x) { $('swMsg').className = 'co-msg err'; $('swMsg').textContent = apiError(x); }
+    btn.disabled = false;
+  });
+  $('swBack').addEventListener('click', () => showView('co'));
+  $('swClose').addEventListener('click', () => open(false));
+  $('doneClose').addEventListener('click', () => open(false));
+  $('doneBtn').addEventListener('click', () => open(false));
 
   /* ---------- cart wiring ---------- */
   document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', () => {
