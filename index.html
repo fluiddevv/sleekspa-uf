@@ -213,7 +213,7 @@
   <div class="cart-foot">
     <div class="cart-total"><span data-i18n="cart_subtotal"></span><span id="cartTotal">0 kr</span></div>
     <button type="button" class="cart-checkout" id="cartCheckout" data-i18n="checkout"></button>
-    <p class="cart-note" data-i18n="vat_note"></p>
+    <p class="cart-note" data-i18n="prices_note"></p>
   </div>
  </div>
  <div class="co-view" id="coView" hidden>
@@ -233,8 +233,8 @@
         <label class="co-field"><span data-i18n="co_country"></span><select id="coCountry" disabled><option value="SE" data-i18n="co_sweden"></option></select></label>
         <label class="co-field"><span data-i18n="co_postal"></span><input id="coPostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="123 45"></label>
         <p class="co-hint" id="coPostalHint"></p>
-        <div id="coOptions"></div>
-        <div id="coHome" hidden>
+        <div id="coQuote" class="co-radio" hidden></div>
+        <div id="coAddress" hidden>
           <label class="co-field"><span data-i18n="co_street"></span><input id="coStreet" autocomplete="street-address"></label>
           <label class="co-field"><span data-i18n="co_city"></span><input id="coCity" autocomplete="address-level2"></label>
         </div>
@@ -244,7 +244,7 @@
       <div><span data-i18n="cart_subtotal"></span><span id="coItems">0 kr</span></div>
       <div><span data-i18n="co_shipping"></span><span id="coShipCost">—</span></div>
       <div class="tot"><span data-i18n="cart_total"></span><span id="coTotal">0 kr</span></div>
-      <p class="cart-note" data-i18n="vat_note"></p>
+      <p class="cart-note" data-i18n="prices_note"></p>
     </div>
     <button type="submit" class="cart-checkout" style="margin-top:20px" data-i18n="co_submit"></button>
     <p class="co-msg" id="coMsg" role="status"></p>
@@ -361,29 +361,29 @@
   </div>
 </footer>
 
+<script src="shipping-config.js"></script>
 <script src="shipping-core.js"></script>
 <script>
 const I18N = {
   sv: {
     title:'SleekSpa UF', nav_products:'Produkter', nav_story:'Om Oss', nav_contact:'Kontakt', nav_title:'Navigera',
     cart:'Varukorg', add_to_cart:'Lägg i varukorg', cart_total:'Totalt', checkout:'Till kassan', cart_empty:'Din varukorg är tom.', remove:'Ta bort',
-    cart_subtotal:'Varor', vat_note:'Ingen moms – SleekSpa är ett UF-företag. Alla priser i SEK.',
-    co_contact:'Kontaktuppgifter', co_name:'Namn', co_email:'E-post', co_phone:'Telefonnummer', co_delivery:'Leverans',
+    cart_subtotal:'Varor', prices_note:'Alla priser i SEK.', co_contact:'Kontaktuppgifter', co_name:'Namn', co_email:'E-post', co_phone:'Telefonnummer', co_delivery:'Leverans',
     co_pickup:'Hämta i skolan', co_pickup_sub:'Kostnadsfri avhämtning för elever och personal', co_free:'Gratis',
-    co_ship:'Frakt i Sverige', co_ship_sub:'PostNord / DHL – välj ombud eller hemleverans', co_country:'Land', co_sweden:'Sverige',
+    co_ship:'Frakt i Sverige', co_ship_sub:'PostNord – pris efter vikt', co_country:'Land', co_sweden:'Sverige',
     co_postal:'Postnummer', co_postal_hint:'Ange ditt postnummer (5 siffror) för att se fraktalternativ.', co_bad_postal:'Ogiltigt svenskt postnummer – använd formatet 123 45.',
-    co_loading:'Hämtar fraktpriser…', co_live:'Aktuella fraktpriser', co_est:'Uppskattade fraktpriser', co_parcels:'{n} paket',
-    co_home:'Hemleverans', co_sp:'Ombud', co_days:'vardagar', co_street:'Gatuadress', co_city:'Ort', co_shipping:'Frakt',
+    co_parcels:'skickas i {n} paket', co_weight:'Totalvikt {g}',
+    co_street:'Gatuadress', co_city:'Ort', co_shipping:'Frakt',
     co_submit:'Granska beställning', co_done:'Beställningen är klar att betala – totalt {total}. Betalning är inte aktiverad ännu.',
     err_name:'Ange ditt namn', err_email:'Ogiltig e-postadress', err_phone:'Ogiltigt telefonnummer', err_method:'Välj leveranssätt',
-    err_postal:'Ogiltigt postnummer', err_option:'Välj ett fraktalternativ', err_street:'Ange gatuadress', err_city:'Ange ort',
+    err_postal:'Ogiltigt postnummer', err_street:'Ange gatuadress', err_city:'Ange ort',
     shop_now:'Handla Nu', discover:'Utforska Mer', scroll:'Rulla',
     hero_title:'Bär<br><em>Tystnaden</em>',
     hero_sub:'Exklusiva spaessentials. Designade i Sverige av ett ungdomsföretag som tror att lyx lever i detaljerna.',
     stat1:'Premiummaterial', stat2:'Kompromiss', stat3:'Dagars Retur', stat4:'Självförtroende',
     prod_label:'Kollektionen', prod_title:'Våra Produkter', prod_sub:'Exklusiva spaessentials, skapade med avsikt.',
     prod_name:'Produkt', prod_desc:'Kort produktbeskrivning kommer här.', prod_soon:'Kommer snart',
-    shop_note:'Frakt från 59 kr · Kostnadsfri avhämtning i skolan för elever och personal · Säker betalning · 14 dagars retur',
+    shop_note:'Frakt från 105 kr · Kostnadsfri avhämtning i skolan för elever och personal · Säker betalning · 14 dagars retur',
     story_label:'Om Oss', story_title:'Designad för lugn.<br><em style="font-style:italic;color:var(--gold)">Skapad för att sitta kvar.</em>',
     story_p1:'Allt började med ett universellt, lagom irriterande vardagsögonblick: att kliva ut ur duschen, vira en handduk runt midjan och tvingas hålla fast den med ena handen medan man sträcker sig efter mobilen, kaffet eller hudvården med den andra.',
     story_p2:'Vi insåg att moderna spavanor hade utvecklats, men att den vanliga handduken sett likadan ut i decennier. Som ett svenskt UF-företag bestämde vi oss för att tänka om kring vardagens grunder – med start i handduken du sträcker dig efter varje dag.',
@@ -395,23 +395,22 @@ const I18N = {
   en: {
     title:'SleekSpa UF', nav_products:'Products', nav_story:'About Us', nav_contact:'Contact', nav_title:'Navigate',
     cart:'Cart', add_to_cart:'Add to cart', cart_total:'Total', checkout:'Checkout', cart_empty:'Your cart is empty.', remove:'Remove',
-    cart_subtotal:'Items', vat_note:'No VAT – SleekSpa is a UF enterprise. All prices in SEK.',
-    co_contact:'Contact details', co_name:'Name', co_email:'Email', co_phone:'Phone number', co_delivery:'Delivery',
+    cart_subtotal:'Items', prices_note:'All prices in SEK.', co_contact:'Contact details', co_name:'Name', co_email:'Email', co_phone:'Phone number', co_delivery:'Delivery',
     co_pickup:'Pick up at school', co_pickup_sub:'Free pickup for students and staff', co_free:'Free',
-    co_ship:'Shipping in Sweden', co_ship_sub:'PostNord / DHL – choose service point or home delivery', co_country:'Country', co_sweden:'Sweden',
+    co_ship:'Shipping in Sweden', co_ship_sub:'PostNord – priced by weight', co_country:'Country', co_sweden:'Sweden',
     co_postal:'Postal code', co_postal_hint:'Enter your postal code (5 digits) to see shipping options.', co_bad_postal:'Invalid Swedish postal code – use the format 123 45.',
-    co_loading:'Fetching shipping prices…', co_live:'Live shipping prices', co_est:'Estimated shipping prices', co_parcels:'{n} parcels',
-    co_home:'Home delivery', co_sp:'Service point', co_days:'business days', co_street:'Street address', co_city:'City', co_shipping:'Shipping',
+    co_parcels:'sent in {n} parcels', co_weight:'Total weight {g}',
+    co_street:'Street address', co_city:'City', co_shipping:'Shipping',
     co_submit:'Review order', co_done:'Order is ready for payment – total {total}. Payment is not enabled yet.',
     err_name:'Enter your name', err_email:'Invalid email address', err_phone:'Invalid phone number', err_method:'Choose a delivery method',
-    err_postal:'Invalid postal code', err_option:'Choose a shipping option', err_street:'Enter street address', err_city:'Enter city',
+    err_postal:'Invalid postal code', err_street:'Enter street address', err_city:'Enter city',
     shop_now:'Shop Now', discover:'Discover More', scroll:'Scroll',
     hero_title:'Wear the<br><em>Silence</em>',
     hero_sub:'Premium spa essentials. Designed in Sweden by a youth enterprise that believes luxury lives in the details.',
     stat1:'Premium Materials', stat2:'Compromise', stat3:'Day Returns', stat4:'Confidence',
     prod_label:'The Collection', prod_title:'Our Products', prod_sub:'Premium spa essentials, crafted with intention.',
     prod_name:'Product', prod_desc:'Short product description goes here.', prod_soon:'Coming soon',
-    shop_note:'Shipping from 59 kr · Complimentary pickup at school for students and staff · Secure payment · 14-day returns',
+    shop_note:'Shipping from 105 kr · Complimentary pickup at school for students and staff · Secure payment · 14-day returns',
     story_label:'About Us', story_title:'Designed for stillness.<br><em style="font-style:italic;color:var(--gold)">Built to stay.</em>',
     story_p1:'It started with a universal, mildly frustrating moment: stepping out of the shower, wrapping a towel around your waist, and having to hold it together with one hand while reaching for your phone, coffee, or skincare with the other.',
     story_p2:'We realized that modern spa rituals had evolved, yet the everyday towel hadn\'t changed in decades. As a student-founded UF company in Sweden, we set out to rethink the essentials from the ground up—starting with the towel you reach for every single day.',
@@ -448,7 +447,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
 }));
 
-/* Cart + checkout with automatic shipping (Sweden only, 0% VAT). Live Fraktjakt via /api/shipping, else local fallback table. */
+/* Cart + checkout with automatic shipping (Sweden only, SEK). Rates come from shipping-config.js. */
 (function () {
   const SC = window.ShippingCore;
   const KEY = 'sleekspa-cart';
@@ -461,11 +460,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   const kr = n => n + ' kr';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
-  const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.DEFAULT_ITEM_G), 0);
-  const co = { method: null, postal: null, options: [], selected: null, source: null, loading: false, req: 0 };
+  const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
+  const co = { method: null, postal: null };
 
   function open(v) { drawer.classList.toggle('open', v); overlay.classList.toggle('open', v); drawer.setAttribute('aria-hidden', !v); if (!v) showView('cart'); }
-  function showView(v) { $('cartView').hidden = v !== 'cart'; $('coView').hidden = v !== 'co'; if (v === 'co') { renderCheckout(); if (co.postal) fetchShipping(); } }
+  function showView(v) { $('cartView').hidden = v !== 'cart'; $('coView').hidden = v !== 'co'; if (v === 'co') renderCheckout(); }
 
   function render() {
     const n = cart.reduce((a, i) => a + i.qty, 0);
@@ -480,45 +479,23 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
     renderCheckout();
   }
 
-  /* ---------- shipping ---------- */
-  async function fetchShipping() {
-    const plan = SC.planParcels(itemsWeight()), id = ++co.req;
-    co.loading = true; co.options = []; co.selected = null; renderCheckout();
-    let data = null;
-    try {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch('/api/shipping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ country: 'SE', postal_code: co.postal, items_weight_g: itemsWeight() }) });
-      clearTimeout(timer);
-      if (!r.ok) throw new Error('http ' + r.status);
-      data = await r.json();
-      if (!data.options || !data.options.length) throw new Error('empty');
-    } catch (e) { data = { source: 'fallback', parcels: plan.parcels, options: SC.fallbackOptions(plan) }; }
-    if (id !== co.req) return; // a newer request superseded this one
-    co.loading = false; co.options = data.options; co.source = data.source; co.parcels = data.parcels;
-    co.selected = co.options.length ? co.options[0].id : null; // cheapest preselected (live list is sorted by price)
-    renderCheckout();
-  }
-  const selOpt = () => co.options.find(o => o.id === co.selected) || null;
-  const shipCost = () => co.method === 'pickup' ? 0 : (co.method === 'ship' && selOpt() ? selOpt().price : null);
+  /* ---------- shipping (automatic, from the cart's weight) ---------- */
+  const quote = () => (co.method === 'ship' && co.postal) ? SC.quote(itemsWeight()) : null;
+  const shipCost = () => co.method === 'pickup' ? 0 : (quote() ? quote().price : null);
+  const fmtG = g => g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' kg' : g + ' g';
 
   function renderCheckout() {
     if ($('coView').hidden) return;
     const contactOk = $('coName').value.trim().length > 1 && /^\S+@\S+\.\S+$/.test($('coEmail').value.trim()) && phoneOk($('coPhone').value);
     $('coDelivery').hidden = !contactOk;
     $('coShipBox').hidden = co.method !== 'ship';
-    const home = selOpt() && selOpt().type === 'home';
-    $('coHome').hidden = !(co.method === 'ship' && home);
-    const hint = $('coPostalHint'), raw = $('coPostal').value;
+    const q = quote(), hint = $('coPostalHint'), raw = $('coPostal').value;
     hint.className = 'co-hint';
-    if (co.loading) hint.textContent = t('co_loading');
-    else if (co.postal && co.options.length) { hint.textContent = (co.source === 'fraktjakt' ? t('co_live') : t('co_est')) + (co.parcels > 1 ? ' · ' + t('co_parcels', { n: co.parcels }) : ''); }
-    else if (raw.replace(/[\s-]/g, '').length >= 5 && !co.postal) { hint.textContent = t('co_bad_postal'); hint.classList.add('err'); }
-    else hint.textContent = t('co_postal_hint');
-    const optHtml = co.options.map(o => '<label class="co-radio"><input type="radio" name="ship" value="' + esc(o.id) + '"' + '><span class="grow">' + esc(o.name) +
-      '<small>' + (o.type === 'home' ? t('co_home') : t('co_sp')) + (o.eta ? ' · ' + esc(o.eta) + ' ' + t('co_days') : '') + '</small></span><b>' + kr(o.price) + '</b></label>').join('');
-    if (optHtml !== co.optHtml) { co.optHtml = optHtml; $('coOptions').innerHTML = optHtml; } // don't rebuild while the user is clicking
-    $('coOptions').querySelectorAll('input').forEach(r => { r.checked = r.value === co.selected; });
+    if (raw.replace(/[\s-]/g, '').length >= 5 && !co.postal) { hint.textContent = t('co_bad_postal'); hint.classList.add('err'); }
+    else hint.textContent = co.postal ? '' : t('co_postal_hint');
+    $('coQuote').hidden = !q; $('coAddress').hidden = !q;
+    if (q) $('coQuote').innerHTML = '<span class="grow">' + esc(q.carrier) + ' ' + esc(q.service) + '<small>' + t('co_weight', { g: fmtG(q.totalWeightG) }) +
+      (q.parcels > 1 ? ' · ' + t('co_parcels', { n: q.parcels }) : '') + '</small></span><b>' + kr(q.price) + '</b>';
     const sc = shipCost();
     $('coItems').textContent = kr(itemsTotal());
     $('coShipCost').textContent = sc === null ? '—' : (sc === 0 ? t('co_free') : kr(sc));
@@ -529,13 +506,12 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   $('coForm').addEventListener('input', e => {
     if (e.target.id === 'coPostal') {
       const p = SC.normalizePostal(e.target.value);
-      if (p !== co.postal) { co.postal = p; co.options = []; co.selected = null; if (p) fetchShipping(); }
+      co.postal = p;
     }
     $('coMsg').textContent = ''; renderCheckout();
   });
   $('coForm').addEventListener('change', e => {
-    if (e.target.name === 'method') { co.method = e.target.value; if (co.method === 'ship' && co.postal && !co.options.length) fetchShipping(); }
-    if (e.target.name === 'ship') co.selected = e.target.value;
+    if (e.target.name === 'method') co.method = e.target.value;
     renderCheckout();
   });
   $('coPostal').addEventListener('blur', e => { if (co.postal) e.target.value = co.postal; });
@@ -551,17 +527,18 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
     let ship = null;
     if (co.method === 'ship') {
       need('coPostal', !!co.postal, 'err_postal');
-      if (co.postal && !selOpt()) errs.push(t('err_option'));
-      if (selOpt() && selOpt().type === 'home') { need('coStreet', $('coStreet').value.trim().length > 2, 'err_street'); need('coCity', $('coCity').value.trim().length > 1, 'err_city'); }
-      if (!errs.length) ship = { country: 'SE', postal_code: co.postal, option: selOpt(), street: selOpt().type === 'home' ? $('coStreet').value.trim() : null, city: selOpt().type === 'home' ? $('coCity').value.trim() : null };
+      need('coStreet', $('coStreet').value.trim().length > 2, 'err_street');
+      need('coCity', $('coCity').value.trim().length > 1, 'err_city');
+      if (!errs.length) { const q = quote(); ship = { country: 'SE', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim(),
+        carrier: q.carrier, service: q.service, parcels: q.parcels, parcel_weight_g: q.parcelWeightG, price: q.price }; }
     }
     const msg = $('coMsg');
     if (errs.length) { msg.className = 'co-msg err'; msg.textContent = errs.join(' · '); return; }
     const sc = shipCost();
-    const order = { currency: 'SEK', vat: 0, customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
+    const order = { currency: SC.config.currency, customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
       delivery: co.method === 'pickup' ? { method: 'school_pickup' } : { method: 'ship', ...ship },
       items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, weight_g: i.weight })), items_total: itemsTotal(), shipping_total: sc, total: itemsTotal() + sc,
-      weight_g: itemsWeight(), parcels: co.method === 'ship' ? SC.planParcels(itemsWeight()).parcels : 0 };
+      weight_g: itemsWeight(), parcels: ship ? ship.parcels : 0 };
     try { localStorage.setItem('sleekspa-last-order', JSON.stringify(order)); } catch (x) {}
     console.log('Order ready for payment:', order);
     msg.className = 'co-msg'; msg.textContent = t('co_done', { total: kr(order.total) });
@@ -571,7 +548,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', () => {
     const card = b.closest('.product-card'), name = card.querySelector('.product-name').textContent.trim();
     const ex = cart.find(i => i.id === b.dataset.id);
-    if (ex) ex.qty++; else cart.push({ id: b.dataset.id, name, price: +b.dataset.price || 0, weight: +b.dataset.weight || SC.DEFAULT_ITEM_G, qty: 1 });
+    if (ex) ex.qty++; else cart.push({ id: b.dataset.id, name, price: +b.dataset.price || 0, weight: +b.dataset.weight || SC.config.defaultItemWeightG, qty: 1 });
     save(); render(); open(true);
   }));
   $('cartItems').addEventListener('click', e => {
@@ -579,7 +556,6 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
     const i = cart.find(x => x.id === b.dataset.id); if (!i) return;
     if (b.dataset.act === 'inc') i.qty++; else if (b.dataset.act === 'dec') i.qty--; else i.qty = 0;
     cart = cart.filter(x => x.qty > 0); save(); render();
-    if (co.method === 'ship' && co.postal) fetchShipping(); // weight changed -> re-quote
   });
   $('cartCheckout').addEventListener('click', () => showView('co'));
   $('coBack').addEventListener('click', () => showView('cart'));
