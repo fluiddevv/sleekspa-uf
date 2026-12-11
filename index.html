@@ -113,6 +113,33 @@
   .footer-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:32px; border-top:1px solid rgba(255,255,255,.05); font-size:12px; color:var(--text-dim); }
   .uf-badge { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); border:1px solid rgba(201,168,122,.3); padding:6px 16px; }
 
+
+  .cart-btn { position:relative; background:none; border:1px solid rgba(201,168,122,.3); color:var(--gold); padding:9px 14px; font:inherit; font-size:10px; letter-spacing:.25em; text-transform:uppercase; transition:all .3s; }
+  .cart-btn:hover { background:var(--gold); color:var(--black); }
+  .cart-count { display:inline-block; min-width:18px; margin-left:8px; padding:1px 5px; border-radius:9px; background:var(--gold); color:var(--black); font-size:10px; letter-spacing:0; }
+  .cart-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:opacity .3s; z-index:3000; }
+  .cart-overlay.open { opacity:1; pointer-events:auto; }
+  .cart-drawer { position:fixed; top:0; right:0; height:100%; width:min(420px,100%); background:var(--deep); border-left:1px solid rgba(201,168,122,.2); transform:translateX(100%); transition:transform .4s ease; z-index:3010; display:flex; flex-direction:column; }
+  .cart-drawer.open { transform:none; }
+  .cart-head { display:flex; justify-content:space-between; align-items:center; padding:28px; border-bottom:1px solid rgba(255,255,255,.06); }
+  .cart-head h3 { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:400; color:var(--cream); }
+  .cart-close { background:none; border:none; color:var(--text); font-size:26px; line-height:1; }
+  .cart-items { flex:1; overflow-y:auto; padding:8px 28px; }
+  .cart-empty { color:var(--text-dim); font-size:14px; padding:40px 0; text-align:center; }
+  .cart-item { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:20px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .cart-item-name { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--cream); }
+  .cart-item-price { color:var(--gold); font-size:14px; text-align:right; }
+  .cart-qty { display:flex; align-items:center; gap:10px; color:var(--cream); font-size:14px; }
+  .cart-qty button { width:26px; height:26px; background:none; border:1px solid rgba(201,168,122,.3); color:var(--gold); }
+  .cart-qty button:hover { background:var(--gold); color:var(--black); }
+  .cart-remove { background:none; border:none; color:var(--text-dim); font-size:11px; text-decoration:underline; justify-self:end; }
+  .cart-foot { padding:28px; border-top:1px solid rgba(255,255,255,.06); }
+  .cart-total { display:flex; justify-content:space-between; color:var(--cream); font-size:16px; margin-bottom:18px; }
+  .cart-checkout { display:block; width:100%; padding:16px 0; background:var(--gold); color:var(--black); border:none; font:inherit; font-size:11px; letter-spacing:.3em; text-transform:uppercase; }
+  .cart-checkout:disabled { opacity:.5; }
+  .cart-note { font-size:11px; color:var(--text-dim); margin-top:12px; text-align:center; }
+  button.btn-card { cursor:var(--arrow); }
+
   @media (max-width:1024px) {
     nav, nav.scrolled { padding:20px 28px; }
     .nav-links { display:none; }
@@ -142,12 +169,25 @@
     <li><a href="#contact" data-i18n="nav_contact"></a></li>
   </ul>
   <a href="#products" class="nav-cta" data-i18n="shop_now"></a>
+  <button type="button" class="cart-btn" id="cartOpen" aria-label="Cart"><span data-i18n="cart">Cart</span><span class="cart-count" id="cartCount">0</span></button>
 </nav>
 
 <div class="lang-switch" role="group" aria-label="Language">
   <button type="button" data-lang="en">EN</button>
   <button type="button" data-lang="sv">SV</button>
 </div>
+
+
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Cart" aria-hidden="true">
+  <div class="cart-head"><h3 data-i18n="cart"></h3><button type="button" class="cart-close" id="cartClose" aria-label="Close">&times;</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span data-i18n="cart_total"></span><span id="cartTotal">0 kr</span></div>
+    <button type="button" class="cart-checkout" id="cartCheckout" data-i18n="checkout"></button>
+    <p class="cart-note" data-i18n="cart_note"></p>
+  </div>
+</aside>
 
 <main>
   <section class="hero" id="hero">
@@ -186,7 +226,7 @@
           <h3 class="product-name"><span data-i18n="prod_name"></span> 1</h3>
           <p class="product-desc" data-i18n="prod_desc"></p>
           <div class="product-price">000<small> kr</small></div>
-          <span class="btn-card" data-i18n="prod_soon"></span>
+          <button type="button" class="btn-card add-to-cart" data-id="p1" data-price="0" data-i18n="add_to_cart"></button>
         </div>
       </article>
       <article class="product-card reveal d1">
@@ -195,7 +235,7 @@
           <h3 class="product-name"><span data-i18n="prod_name"></span> 2</h3>
           <p class="product-desc" data-i18n="prod_desc"></p>
           <div class="product-price">000<small> kr</small></div>
-          <span class="btn-card" data-i18n="prod_soon"></span>
+          <button type="button" class="btn-card add-to-cart" data-id="p2" data-price="0" data-i18n="add_to_cart"></button>
         </div>
       </article>
       <article class="product-card reveal d2">
@@ -204,7 +244,7 @@
           <h3 class="product-name"><span data-i18n="prod_name"></span> 3</h3>
           <p class="product-desc" data-i18n="prod_desc"></p>
           <div class="product-price">000<small> kr</small></div>
-          <span class="btn-card" data-i18n="prod_soon"></span>
+          <button type="button" class="btn-card add-to-cart" data-id="p3" data-price="0" data-i18n="add_to_cart"></button>
         </div>
       </article>
     </div>
@@ -262,6 +302,7 @@
 const I18N = {
   sv: {
     title:'SleekSpa UF', nav_products:'Produkter', nav_story:'Om Oss', nav_contact:'Kontakt', nav_title:'Navigera',
+    cart:'Varukorg', add_to_cart:'Lägg i varukorg', cart_total:'Totalt', checkout:'Till kassan', cart_note:'Betalning är inte aktiverad ännu.', cart_empty:'Din varukorg är tom.', remove:'Ta bort',
     shop_now:'Handla Nu', discover:'Utforska Mer', scroll:'Rulla',
     hero_title:'Bär<br><em>Tystnaden</em>',
     hero_sub:'Exklusiva spaessentials. Designade i Sverige av ett ungdomsföretag som tror att lyx lever i detaljerna.',
@@ -279,6 +320,7 @@ const I18N = {
   },
   en: {
     title:'SleekSpa UF', nav_products:'Products', nav_story:'About Us', nav_contact:'Contact', nav_title:'Navigate',
+    cart:'Cart', add_to_cart:'Add to cart', cart_total:'Total', checkout:'Checkout', cart_note:'Payment is not enabled yet.', cart_empty:'Your cart is empty.', remove:'Remove',
     shop_now:'Shop Now', discover:'Discover More', scroll:'Scroll',
     hero_title:'Wear the<br><em>Silence</em>',
     hero_sub:'Premium spa essentials. Designed in Sweden by a youth enterprise that believes luxury lives in the details.',
@@ -321,6 +363,49 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   const t = document.querySelector(a.getAttribute('href'));
   if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
 }));
+
+/* Cart: stored in localStorage, drawer UI */
+(function () {
+  const KEY = 'sleekspa-cart';
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  const $ = id => document.getElementById(id);
+  const drawer = $('cartDrawer'), overlay = $('cartOverlay');
+  const t = k => (I18N[document.documentElement.lang] || I18N.sv)[k];
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
+  function open(v) { drawer.classList.toggle('open', v); overlay.classList.toggle('open', v); drawer.setAttribute('aria-hidden', !v); }
+  function render() {
+    const n = cart.reduce((a, i) => a + i.qty, 0), total = cart.reduce((a, i) => a + i.qty * i.price, 0);
+    $('cartCount').textContent = n;
+    $('cartTotal').textContent = total + ' kr';
+    $('cartCheckout').disabled = !n;
+    $('cartItems').innerHTML = n ? cart.map(i => '<div class="cart-item"><div class="cart-item-name">' + esc(i.name) + '</div><div class="cart-item-price">' + (i.price * i.qty) + ' kr</div>' +
+      '<div class="cart-qty"><button type="button" data-act="dec" data-id="' + esc(i.id) + '">&minus;</button><span>' + i.qty + '</span><button type="button" data-act="inc" data-id="' + esc(i.id) + '">+</button></div>' +
+      '<button type="button" class="cart-remove" data-act="rm" data-id="' + esc(i.id) + '">' + t('remove') + '</button></div>').join('')
+      : '<p class="cart-empty">' + t('cart_empty') + '</p>';
+  }
+  document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.product-card'), name = card.querySelector('.product-name').textContent.trim();
+    const ex = cart.find(i => i.id === b.dataset.id);
+    if (ex) ex.qty++; else cart.push({ id: b.dataset.id, name, price: +b.dataset.price || 0, qty: 1 });
+    save(); render(); open(true);
+  }));
+  $('cartItems').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = cart.find(x => x.id === b.dataset.id); if (!i) return;
+    if (b.dataset.act === 'inc') i.qty++;
+    else if (b.dataset.act === 'dec') i.qty--;
+    else i.qty = 0;
+    cart = cart.filter(x => x.qty > 0); save(); render();
+  });
+  $('cartOpen').addEventListener('click', () => open(true));
+  $('cartClose').addEventListener('click', () => open(false));
+  overlay.addEventListener('click', () => open(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+  document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', render));
+  render();
+})();
 
 /* Interactive background: a particle field that drifts with scroll (parallax by depth),
    reacts to the pointer (soft attraction + connecting lines) and glows where the user is. */
