@@ -102,8 +102,9 @@ async function confirm(req, res, q, isPost) {
 }
 
 /* ---------- router ---------- */
-const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/shipping-config.js': 'shipping-config.js', '/shipping-core.js': 'shipping-core.js' }; // whitelist: .env and data/ are never served
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript' };
+const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/shipping-config.js': 'shipping-config.js', '/shipping-core.js': 'shipping-core.js' };
+const ASSET = /^\/(css|js)\/[a-z0-9-]+\.(css|js)$/; // only these folders/extensions are served: .env, lib/, data/ and server.js never are
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' };
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, BASE), p = u.pathname;
@@ -112,7 +113,8 @@ http.createServer(async (req, res) => {
     let m;
     if (req.method === 'POST' && (m = p.match(/^\/api\/orders\/(UF-[A-Z0-9]{4})\/submit$/))) return await submit(req, res, m[1]);
     if (req.method === 'GET' && (m = p.match(/^\/api\/orders\/(UF-[A-Z0-9]{4})\/qr$/))) return await qr(res, m[1]);
-    if (req.method === 'GET' && STATIC[p]) { res.writeHead(200, { 'Content-Type': TYPES[STATIC[p].split('.').pop()] }); return res.end(fs.readFileSync(path.join(__dirname, STATIC[p]))); }
+    const file = STATIC[p] || (ASSET.test(p) ? p.slice(1) : null);
+    if (req.method === 'GET' && file && fs.existsSync(path.join(__dirname, file))) { res.writeHead(200, { 'Content-Type': TYPES[file.split('.').pop()] }); return res.end(fs.readFileSync(path.join(__dirname, file))); }
     res.writeHead(404); res.end('Not found');
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server_error' }); }
 }).listen(PORT, () => {

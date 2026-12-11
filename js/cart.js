@@ -1,0 +1,155 @@
+/* Cart + checkout with automatic shipping (Sweden only, SEK). Rates come from shipping-config.js. */
+(function () {
+  const SC = window.ShippingCore;
+  const KEY = 'sleekspa-cart';
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  const $ = id => document.getElementById(id);
+  const drawer = $('cartDrawer'), overlay = $('cartOverlay');
+  const t = (k, p) => { let s = (I18N[document.documentElement.lang] || I18N.sv)[k] || k; for (const x in (p || {})) s = s.replace('{' + x + '}', p[x]); return s; };
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const kr = n => n + ' kr';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
+  const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
+  const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
+  const co = { method: null, postal: null };
+
+  function open(v) { drawer.classList.toggle('open', v); overlay.classList.toggle('open', v); drawer.setAttribute('aria-hidden', !v); if (!v) showView('cart'); }
+  function showView(v) { for (const n of ['cart', 'co', 'sw', 'done']) $(n + 'View').hidden = n !== v; if (v === 'co') renderCheckout(); }
+
+  function render() {
+    const n = cart.reduce((a, i) => a + i.qty, 0);
+    $('cartCount').textContent = n;
+    $('cartTotal').textContent = kr(itemsTotal());
+    $('cartCheckout').disabled = !n;
+    $('cartItems').innerHTML = n ? cart.map(i => '<div class="cart-item"><div class="cart-item-name">' + esc(i.name) + '</div><div class="cart-item-price">' + kr(i.price * i.qty) + '</div>' +
+      '<div class="cart-qty"><button type="button" data-act="dec" data-id="' + esc(i.id) + '">&minus;</button><span>' + i.qty + '</span><button type="button" data-act="inc" data-id="' + esc(i.id) + '">+</button></div>' +
+      '<button type="button" class="cart-remove" data-act="rm" data-id="' + esc(i.id) + '">' + t('remove') + '</button></div>').join('')
+      : '<p class="cart-empty">' + t('cart_empty') + '</p>';
+    if (!cart.length && !$('coView').hidden) showView('cart');
+    renderCheckout();
+  }
+
+  /* ---------- shipping (automatic, from the cart's weight) ---------- */
+  const quote = () => (co.method === 'ship' && co.postal) ? SC.quote(itemsWeight()) : null;
+  const shipCost = () => co.method === 'pickup' ? 0 : (quote() ? quote().price : null);
+  const fmtG = g => g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' kg' : g + ' g';
+
+  function renderCheckout() {
+    if ($('coView').hidden) return;
+    const contactOk = $('coName').value.trim().length > 1 && /^\S+@\S+\.\S+$/.test($('coEmail').value.trim()) && phoneOk($('coPhone').value);
+    $('coDelivery').hidden = !contactOk;
+    $('coShipBox').hidden = co.method !== 'ship';
+    const q = quote(), hint = $('coPostalHint'), raw = $('coPostal').value;
+    hint.className = 'co-hint';
+    if (raw.replace(/[\s-]/g, '').length >= 5 && !co.postal) { hint.textContent = t('co_bad_postal'); hint.classList.add('err'); }
+    else hint.textContent = co.postal ? '' : t('co_postal_hint');
+    $('coQuote').hidden = !q; $('coAddress').hidden = !q;
+    if (q) $('coQuote').innerHTML = '<span class="grow">' + esc(q.carrier) + ' ' + esc(q.service) + '<small>' + t('co_weight', { g: fmtG(q.totalWeightG) }) +
+      (q.parcels > 1 ? ' · ' + t('co_parcels', { n: q.parcels }) : '') + '</small></span><b>' + kr(q.price) + '</b>';
+    const sc = shipCost();
+    $('coItems').textContent = kr(itemsTotal());
+    $('coShipCost').textContent = sc === null ? '—' : (sc === 0 ? t('co_free') : kr(sc));
+    $('coTotal').textContent = kr(itemsTotal() + (sc || 0));
+  }
+  const phoneOk = v => { const d = v.replace(/[\s\-()]/g, ''); return /^\+?\d{7,15}$/.test(d); };
+
+  $('coForm').addEventListener('input', e => {
+    if (e.target.id === 'coPostal') {
+      const p = SC.normalizePostal(e.target.value);
+      co.postal = p;
+    }
+    $('coMsg').textContent = ''; renderCheckout();
+  });
+  $('coForm').addEventListener('change', e => {
+    if (e.target.name === 'method') co.method = e.target.value;
+    renderCheckout();
+  });
+  $('coPostal').addEventListener('blur', e => { if (co.postal) e.target.value = co.postal; });
+
+  /* ---------- Swish payment (order is created and priced on the server) ---------- */
+  let pending = null; // { reference, total, swish: { number, url } } - never contains the admin verification token
+  const api = async (path, body) => {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'http_' + r.status);
+    return j;
+  };
+  const apiError = e => { const k = 'api_' + e.message; const m = (I18N[document.documentElement.lang] || I18N.sv)[k]; return m || t('err_server'); };
+  const fmtNumber = n => /^07\d{8}$/.test(n) ? n.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4') : n.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+
+  $('coForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const errs = [];
+    const need = (id, ok, key) => { $(id).classList.toggle('bad', !ok); if (!ok) errs.push(t(key)); };
+    need('coName', $('coName').value.trim().length > 1, 'err_name');
+    need('coEmail', /^\S+@\S+\.\S+$/.test($('coEmail').value.trim()), 'err_email');
+    need('coPhone', phoneOk($('coPhone').value), 'err_phone');
+    if (!co.method) errs.push(t('err_method'));
+    if (co.method === 'ship') {
+      need('coPostal', !!co.postal, 'err_postal');
+      need('coStreet', $('coStreet').value.trim().length > 2, 'err_street');
+      need('coCity', $('coCity').value.trim().length > 1, 'err_city');
+    }
+    const msg = $('coMsg');
+    if (errs.length) { msg.className = 'co-msg err'; msg.textContent = errs.join(' · '); return; }
+    const btn = e.submitter || $('coForm').querySelector('button[type=submit]');
+    btn.disabled = true; msg.className = 'co-msg'; msg.textContent = '';
+    try {
+      pending = await api('/api/orders/prepare', { lang: document.documentElement.lang,
+        customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
+        delivery: co.method === 'pickup' ? { method: 'pickup' } : { method: 'ship', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim() },
+        items: cart.map(i => ({ id: i.id, qty: i.qty })) });
+      showSwish();
+    } catch (x) { msg.className = 'co-msg err'; msg.textContent = apiError(x); }
+    btn.disabled = false;
+  });
+
+  function showSwish() {
+    $('swNumber').textContent = fmtNumber(pending.swish.number);
+    $('swAmount').textContent = pending.total + ' SEK';
+    $('swRef').textContent = pending.reference;
+    $('swOpen').href = pending.swish.url;
+    $('swMsg').textContent = '';
+    const img = $('swQr'); img.hidden = true; $('swQrFail').hidden = true;
+    img.onload = () => { img.hidden = false; }; img.onerror = () => { $('swQrFail').hidden = false; };
+    img.src = '/api/orders/' + pending.reference + '/qr';
+    showView('sw');
+  }
+  $('swDone').addEventListener('click', async () => {
+    const btn = $('swDone'); btn.disabled = true; $('swMsg').className = 'co-msg'; $('swMsg').textContent = '';
+    try {
+      const r = await api('/api/orders/' + pending.reference + '/submit');
+      $('doneRef').textContent = r.reference; $('doneAmount').textContent = r.total + ' SEK'; $('doneWarn').hidden = r.adminNotified !== false;
+      cart = []; save(); render(); pending = null; showView('done');
+    } catch (x) { $('swMsg').className = 'co-msg err'; $('swMsg').textContent = apiError(x); }
+    btn.disabled = false;
+  });
+  $('swBack').addEventListener('click', () => showView('co'));
+  $('swClose').addEventListener('click', () => open(false));
+  $('doneClose').addEventListener('click', () => open(false));
+  $('doneBtn').addEventListener('click', () => open(false));
+
+  /* ---------- cart wiring ---------- */
+  document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.product-card'), name = card.querySelector('.product-name').textContent.trim();
+    const ex = cart.find(i => i.id === b.dataset.id);
+    if (ex) ex.qty++; else cart.push({ id: b.dataset.id, name, price: +b.dataset.price || 0, weight: +b.dataset.weight || SC.config.defaultItemWeightG, qty: 1 });
+    save(); render(); open(true);
+  }));
+  $('cartItems').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = cart.find(x => x.id === b.dataset.id); if (!i) return;
+    if (b.dataset.act === 'inc') i.qty++; else if (b.dataset.act === 'dec') i.qty--; else i.qty = 0;
+    cart = cart.filter(x => x.qty > 0); save(); render();
+  });
+  $('cartCheckout').addEventListener('click', () => showView('co'));
+  $('coBack').addEventListener('click', () => showView('cart'));
+  $('cartOpen').addEventListener('click', () => open(true));
+  $('cartClose').addEventListener('click', () => open(false));
+  $('coClose').addEventListener('click', () => open(false));
+  overlay.addEventListener('click', () => open(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+  document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', render));
+  render();
+})();
