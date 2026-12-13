@@ -59,7 +59,8 @@
     <fieldset id="coDelivery" hidden>
       <legend data-i18n="co_delivery"></legend>
       <label class="co-radio"><input type="radio" name="method" value="pickup"><span class="grow"><span data-i18n="co_pickup"></span><small data-i18n="co_pickup_sub"></small></span><b data-i18n="co_free"></b></label>
-      <label class="co-radio"><input type="radio" name="method" value="ship"><span class="grow"><span data-i18n="co_ship"></span><small data-i18n="co_ship_sub"></small></span></label>
+      <label class="co-radio co-disabled"><input type="radio" name="method" value="ship" disabled><span class="grow"><span data-i18n="co_ship"></span><small data-i18n="co_ship_sub"></small></span></label>
+      <p class="co-hint" data-i18n-html="co_ship_off"></p>
       <div id="coShipBox" hidden>
         <label class="co-field"><span data-i18n="co_country"></span><select id="coCountry" disabled><option value="SE" data-i18n="co_sweden"></option></select></label>
         <label class="co-field"><span data-i18n="co_postal"></span><input id="coPostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="123 45"></label>

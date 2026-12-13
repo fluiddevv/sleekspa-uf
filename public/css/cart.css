@@ -68,3 +68,4 @@ button.btn-card { cursor:var(--arrow); }
   .cart-head, .cart-foot { padding:20px; }
   .cart-items, .co-body { padding-left:20px; padding-right:20px; }
 }
+.co-disabled{opacity:.5;cursor:not-allowed}.co-hint a{color:var(--gold)}
