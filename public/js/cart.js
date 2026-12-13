@@ -11,7 +11,7 @@
   const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const kr = n => n + ' kr';
   const sizeOf = i => window.PRODUCT.sizes.find(s => s.key === i.size);
-  const itemName = i => t('prod_towel') + ' – ' + t('color_' + i.color) + ', ' + sizeOf(i).label + ' (' + t('sz_buttons', { n: sizeOf(i).buttons }) + ')' + (i.pack > 1 ? ' – ' + t('pack_label') : '');
+  const itemName = i => t('prod_towel') + ' – ' + t('color_' + i.color) + ', ' + sizeOf(i).label + ' (' + t('sz_buttons', { n: sizeOf(i).buttons }) + ')' + (i.pack > 1 ? ' – ' + t('pack_' + i.pack) : '');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
   const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);

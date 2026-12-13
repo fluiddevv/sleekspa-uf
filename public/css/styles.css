@@ -149,6 +149,8 @@ footer { background:rgba(18,8,6,.85); border-top:1px solid rgba(201,168,122,.1);
   .footer-bottom { flex-direction:column; gap:16px; }
 }
 @media (prefers-reduced-motion:reduce) { .reveal{transition:none} html{scroll-behavior:auto} }
-.pv-packs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+.pv-packs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
 .was { text-decoration:line-through; opacity:.55; font-weight:400; margin-right:4px; }
 .product-price .was { font-size:.6em; margin-right:10px; }
+.pv-packs .pv-size { flex-direction:column; align-items:flex-start; gap:6px; padding:12px; }
+.pv-packs .pv-size-price { text-align:left; }
