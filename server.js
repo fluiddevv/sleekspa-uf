@@ -119,5 +119,5 @@ http.createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server_error' }); }
 }).listen(PORT, () => {
   console.log('SleekSpa on ' + BASE);
-  for (const [k, v] of [['SWISH_NUMBER', SWISH], ['ADMIN_EMAIL', ADMIN], ['RESEND_API_KEY', process.env.RESEND_API_KEY]]) if (!v && process.env.EMAIL_DRY_RUN !== 'true') console.warn('! ' + k + ' is not set');
+  for (const [k, v] of [['SWISH_NUMBER', SWISH], ['ADMIN_EMAIL', ADMIN], ['GMAIL_USER', process.env.GMAIL_USER], ['GMAIL_APP_PASSWORD', process.env.GMAIL_APP_PASSWORD]]) if (!v && process.env.EMAIL_DRY_RUN !== 'true') console.warn('! ' + k + ' is not set');
 });

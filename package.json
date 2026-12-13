@@ -1,0 +1,9 @@
+{
+  "name": "sleekspa-uf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SleekSpa UF webshop: static site + Swish order API",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "nodemailer": "^6.9.0" }
+}
