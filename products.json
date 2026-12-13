@@ -1,6 +1,18 @@
 {
-  "_note": "Server-side catalog = the source of truth for prices and weights (SEK / grams). Keep ids and prices in sync with js/products.js.",
-  "towel-black": { "name": "SleekSpa Handduk – Svart", "nameEn": "SleekSpa Towel – Black", "price": 0, "weightG": 400 },
-  "towel-white": { "name": "SleekSpa Handduk – Vit",   "nameEn": "SleekSpa Towel – White", "price": 0, "weightG": 400 },
-  "towel-red":   { "name": "SleekSpa Handduk – Röd",   "nameEn": "SleekSpa Towel – Red",   "price": 0, "weightG": 400 }
+  "_note": "Server-side catalog = the source of truth for what is charged (SEK, grams). Keep in sync with js/products.js. price = basePrice + (buttons - baseButtons) * pricePerExtraButton.",
+  "towel": {
+    "name": "SleekSpa Handduk", "nameEn": "SleekSpa Towel",
+    "basePrice": 249, "baseButtons": 3, "pricePerExtraButton": 10, "weightG": 400,
+    "colors": {
+      "black": { "name": "Svart", "nameEn": "Black" },
+      "white": { "name": "Vit",   "nameEn": "White" },
+      "red":   { "name": "Röd",   "nameEn": "Red" }
+    },
+    "sizes": {
+      "s":   { "label": "S",    "buttons": 3 },
+      "sm":  { "label": "S–M",  "buttons": 5 },
+      "sl":  { "label": "S–L",  "buttons": 7 },
+      "sxl": { "label": "S–XL", "buttons": 10 }
+    }
+  }
 }

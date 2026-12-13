@@ -4,13 +4,14 @@
   const KEY = 'sleekspa-cart';
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-  cart = cart.filter(i => window.PRODUCT.colors.some(c => c.id === i.id)); // drop items from older versions of the shop
+  cart = cart.filter(i => window.PRODUCT.colors.some(c => c.key === i.color) && window.PRODUCT.sizes.some(s => s.key === i.size)); // drop items from older versions of the shop
   const $ = id => document.getElementById(id);
   const drawer = $('cartDrawer'), overlay = $('cartOverlay');
   const t = (k, p) => { let s = (I18N[document.documentElement.lang] || I18N.sv)[k] || k; for (const x in (p || {})) s = s.replace('{' + x + '}', p[x]); return s; };
   const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const kr = n => n + ' kr';
-  const itemName = i => t('prod_towel') + ' – ' + t('color_' + i.color);
+  const sizeOf = i => window.PRODUCT.sizes.find(s => s.key === i.size);
+  const itemName = i => t('prod_towel') + ' – ' + t('color_' + i.color) + ', ' + sizeOf(i).label + ' (' + t('sz_buttons', { n: sizeOf(i).buttons }) + ')';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
   const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
@@ -101,7 +102,7 @@
       pending = await api('/api/orders/prepare', { lang: document.documentElement.lang,
         customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
         delivery: co.method === 'pickup' ? { method: 'pickup' } : { method: 'ship', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim() },
-        items: cart.map(i => ({ id: i.id, qty: i.qty })) });
+        items: cart.map(i => ({ color: i.color, size: i.size, qty: i.qty })) });
       showSwish();
     } catch (x) { msg.className = 'co-msg err'; msg.textContent = apiError(x); }
     btn.disabled = false;
@@ -133,9 +134,9 @@
   $('doneBtn').addEventListener('click', () => open(false));
 
   /* ---------- cart wiring ---------- */
-  window.SleekCart = { add(c) { // c = one entry of PRODUCT.colors
-    const ex = cart.find(i => i.id === c.id), P = window.PRODUCT;
-    if (ex) ex.qty++; else cart.push({ id: c.id, color: c.key, price: P.price, weight: P.weightG, qty: 1 });
+  window.SleekCart = { add(color, size) { // color/size = entries of PRODUCT.colors / PRODUCT.sizes
+    const P = window.PRODUCT, id = P.key + '-' + color.key + '-' + size.key, ex = cart.find(i => i.id === id);
+    if (ex) ex.qty++; else cart.push({ id, color: color.key, size: size.key, price: P.priceFor(size), weight: P.weightG, qty: 1 });
     save(); render(); open(true);
   } };
   $('cartItems').addEventListener('click', e => {
