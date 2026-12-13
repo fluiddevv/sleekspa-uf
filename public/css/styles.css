@@ -73,7 +73,7 @@ section { padding:140px 60px; }
 .pv-arrow { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(18,8,6,.65); border:1px solid rgba(201,168,122,.4); color:var(--cream); font-size:26px; line-height:1; padding-bottom:4px; transition:all .3s; backdrop-filter:blur(4px); }
 .pv-arrow:hover { background:var(--gold); color:var(--black); }
 .pv-arrow.prev { left:14px; } .pv-arrow.next { right:14px; }
-.pv-thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+.pv-thumbs { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:12px; }
 .pv-thumb { padding:0; aspect-ratio:3/4; background:#1a0b06; border:1px solid rgba(255,255,255,.08); opacity:.55; transition:all .3s; overflow:hidden; }
 .pv-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 .pv-thumb:hover { opacity:.85; } .pv-thumb.on { opacity:1; border-color:var(--gold); }
