@@ -133,34 +133,23 @@
     <p class="section-label reveal" data-i18n="prod_label"></p>
     <h2 class="section-title reveal d1" data-i18n="prod_title"></h2>
     <p class="products-sub reveal d2" data-i18n="prod_sub"></p>
-    <div class="product-grid">
-      <article class="product-card reveal">
-        <div class="product-image"><svg viewBox="0 0 24 24" fill="none" stroke-width="1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
-        <div class="product-body">
-          <h3 class="product-name"><span data-i18n="prod_name"></span> 1</h3>
-          <p class="product-desc" data-i18n="prod_desc"></p>
-          <div class="product-price">000<small> kr</small></div>
-          <button type="button" class="btn-card add-to-cart" data-id="p1" data-price="0" data-weight="400" data-i18n="add_to_cart"></button>
+    <div class="showcase" id="showcase">
+      <div class="showcase-gallery reveal">
+        <div class="showcase-stage" id="pvStage">
+          <img id="pvImg" alt="" draggable="false">
+          <button type="button" class="pv-arrow prev" id="pvPrev" aria-label="Previous color">&lsaquo;</button>
+          <button type="button" class="pv-arrow next" id="pvNext" aria-label="Next color">&rsaquo;</button>
         </div>
-      </article>
-      <article class="product-card reveal d1">
-        <div class="product-image"><svg viewBox="0 0 24 24" fill="none" stroke-width="1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
-        <div class="product-body">
-          <h3 class="product-name"><span data-i18n="prod_name"></span> 2</h3>
-          <p class="product-desc" data-i18n="prod_desc"></p>
-          <div class="product-price">000<small> kr</small></div>
-          <button type="button" class="btn-card add-to-cart" data-id="p2" data-price="0" data-weight="400" data-i18n="add_to_cart"></button>
-        </div>
-      </article>
-      <article class="product-card reveal d2">
-        <div class="product-image"><svg viewBox="0 0 24 24" fill="none" stroke-width="1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
-        <div class="product-body">
-          <h3 class="product-name"><span data-i18n="prod_name"></span> 3</h3>
-          <p class="product-desc" data-i18n="prod_desc"></p>
-          <div class="product-price">000<small> kr</small></div>
-          <button type="button" class="btn-card add-to-cart" data-id="p3" data-price="0" data-weight="400" data-i18n="add_to_cart"></button>
-        </div>
-      </article>
+        <div class="pv-thumbs" id="pvThumbs"></div>
+      </div>
+      <div class="showcase-info reveal d1">
+        <h3 class="product-name" id="pvName"></h3>
+        <p class="pv-color"><span data-i18n="pv_color"></span>: <b id="pvColor"></b></p>
+        <div class="pv-swatches" id="pvSwatches" role="radiogroup" aria-label="Color"></div>
+        <p class="product-desc" data-i18n="prod_desc"></p>
+        <div class="product-price"><span id="pvPrice">000</span><small> kr</small></div>
+        <button type="button" class="btn-card" id="pvAdd" data-i18n="add_to_cart"></button>
+      </div>
     </div>
     <p class="shop-note reveal" data-i18n="shop_note"></p>
   </section>
@@ -214,9 +203,11 @@
 
 <script src="shipping-config.js"></script>
 <script src="shipping-core.js"></script>
+<script src="js/products.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 <script src="js/cart.js"></script>
+<script src="js/showcase.js"></script>
 <script src="js/background.js"></script>
 </body>
 </html>

@@ -103,8 +103,8 @@ async function confirm(req, res, q, isPost) {
 
 /* ---------- router ---------- */
 const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/shipping-config.js': 'shipping-config.js', '/shipping-core.js': 'shipping-core.js' };
-const ASSET = /^\/(css|js)\/[a-z0-9-]+\.(css|js)$/; // only these folders/extensions are served: .env, lib/, data/ and server.js never are
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' };
+const ASSET = /^\/(css|js|assets)\/[a-z0-9-]+\.(css|js|jpg)$/; // only these folders/extensions are served: .env, lib/, data/ and server.js never are
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg' };
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, BASE), p = u.pathname;

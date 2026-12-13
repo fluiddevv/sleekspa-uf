@@ -4,11 +4,13 @@
   const KEY = 'sleekspa-cart';
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  cart = cart.filter(i => window.PRODUCT.colors.some(c => c.id === i.id)); // drop items from older versions of the shop
   const $ = id => document.getElementById(id);
   const drawer = $('cartDrawer'), overlay = $('cartOverlay');
   const t = (k, p) => { let s = (I18N[document.documentElement.lang] || I18N.sv)[k] || k; for (const x in (p || {})) s = s.replace('{' + x + '}', p[x]); return s; };
   const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const kr = n => n + ' kr';
+  const itemName = i => t('prod_towel') + ' – ' + t('color_' + i.color);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
   const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
@@ -22,7 +24,7 @@
     $('cartCount').textContent = n;
     $('cartTotal').textContent = kr(itemsTotal());
     $('cartCheckout').disabled = !n;
-    $('cartItems').innerHTML = n ? cart.map(i => '<div class="cart-item"><div class="cart-item-name">' + esc(i.name) + '</div><div class="cart-item-price">' + kr(i.price * i.qty) + '</div>' +
+    $('cartItems').innerHTML = n ? cart.map(i => '<div class="cart-item"><div class="cart-item-name">' + esc(itemName(i)) + '</div><div class="cart-item-price">' + kr(i.price * i.qty) + '</div>' +
       '<div class="cart-qty"><button type="button" data-act="dec" data-id="' + esc(i.id) + '">&minus;</button><span>' + i.qty + '</span><button type="button" data-act="inc" data-id="' + esc(i.id) + '">+</button></div>' +
       '<button type="button" class="cart-remove" data-act="rm" data-id="' + esc(i.id) + '">' + t('remove') + '</button></div>').join('')
       : '<p class="cart-empty">' + t('cart_empty') + '</p>';
@@ -131,12 +133,11 @@
   $('doneBtn').addEventListener('click', () => open(false));
 
   /* ---------- cart wiring ---------- */
-  document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', () => {
-    const card = b.closest('.product-card'), name = card.querySelector('.product-name').textContent.trim();
-    const ex = cart.find(i => i.id === b.dataset.id);
-    if (ex) ex.qty++; else cart.push({ id: b.dataset.id, name, price: +b.dataset.price || 0, weight: +b.dataset.weight || SC.config.defaultItemWeightG, qty: 1 });
+  window.SleekCart = { add(c) { // c = one entry of PRODUCT.colors
+    const ex = cart.find(i => i.id === c.id), P = window.PRODUCT;
+    if (ex) ex.qty++; else cart.push({ id: c.id, color: c.key, price: P.price, weight: P.weightG, qty: 1 });
     save(); render(); open(true);
-  }));
+  } };
   $('cartItems').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const i = cart.find(x => x.id === b.dataset.id); if (!i) return;
