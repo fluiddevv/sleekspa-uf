@@ -3,7 +3,7 @@
   "towel": {
     "name": "SleekSpa Handduk", "nameEn": "SleekSpa Towel",
     "basePrice": 249, "baseButtons": 3, "pricePerExtraButton": 10, "weightG": 400,
-    "packs": { "2": { "basePrice": 449 }, "4": { "basePrice": 849 } },
+    "packs": { "2": { "basePrice": 449 }, "4": { "basePrice": 799 } },
     "colors": {
       "black": { "name": "Svart", "nameEn": "Black" },
       "white": { "name": "Vit",   "nameEn": "White" },

@@ -6,7 +6,7 @@ window.PRODUCT = {
   baseButtons: 3,
   pricePerExtraButton: 10, // SEK per button above baseButtons
   packs: [1, 2, 4],           // towels per pack
-  packBase: { 2: 449, 4: 849 }, // SEK for a pack at the base size (instead of n x basePrice)
+  packBase: { 2: 449, 4: 799 }, // SEK for a pack at the base size (instead of n x basePrice)
   weightG: 400,            // grams per towel - placeholder
   colors: [
     { key: 'black', hex: '#1c1a19', image: 'assets/towel-black.jpg' },
