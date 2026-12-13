@@ -90,7 +90,7 @@ async function confirm(req, res, q, isPost) {
   let note = '';
   if (!o.receiptSentAt && !receiptInFlight.has(o.id)) { // idempotent: the receipt is only ever sent once
     receiptInFlight.add(o.id);
-    try { await mail.send({ to: o.customer.email, ...mail.customerEmail(o) }); o.receiptSentAt = new Date().toISOString(); o.receiptEmailError = null; }
+    try { await mail.send({ to: o.customer.email, bcc: process.env.RECEIPT_BCC_ADMIN === 'true' ? ADMIN : undefined, ...mail.customerEmail(o) }); o.receiptSentAt = new Date().toISOString(); o.receiptEmailError = null; }
     catch (e) { o.receiptEmailError = e.message; console.error('Receipt failed for ' + o.id + ':', e.message); }
     finally { receiptInFlight.delete(o.id); store.put(o); }
   }
