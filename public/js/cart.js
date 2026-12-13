@@ -5,7 +5,7 @@
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
   const okTowel = w => w && window.PRODUCT.colors.some(c => c.key === w.color) && window.PRODUCT.sizes.some(s => s.key === w.size);
-  cart.forEach(i => { i.pack = i.pack || 1; if (!Array.isArray(i.towels)) i.towels = Array.from({ length: i.pack }, () => ({ color: i.color, size: i.size })); });
+  cart.forEach(i => { i.pack = i.pack || 1; i.gift = !!i.gift; if (!Array.isArray(i.towels)) i.towels = Array.from({ length: i.pack }, () => ({ color: i.color, size: i.size })); });
   cart = cart.filter(i => window.PRODUCT.packs.includes(i.pack) && i.towels.length === i.pack && i.towels.every(okTowel)); // drop items from older versions of the shop
   const $ = id => document.getElementById(id);
   const drawer = $('cartDrawer'), overlay = $('cartOverlay');
@@ -14,7 +14,7 @@
   const kr = n => n + ' kr';
   const sizeByKey = k => window.PRODUCT.sizes.find(s => s.key === k);
   const itemName = i => {
-    if (i.pack === 1) { const w = i.towels[0], z = sizeByKey(w.size); return t('prod_towel') + ' – ' + t('color_' + w.color) + ', ' + z.label + ' (' + t('sz_buttons', { n: z.buttons }) + ')'; }
+    if (i.pack === 1) { const w = i.towels[0], z = sizeByKey(w.size); return t('prod_towel') + ' – ' + t('color_' + w.color) + ', ' + z.label + ' (' + t('sz_buttons', { n: z.buttons }) + ')' + (i.gift ? ' – ' + t('pack_gift') : ''); }
     return t('prod_towel') + ' – ' + t('pack_' + i.pack) + ': ' + i.towels.map(w => t('color_' + w.color) + ' ' + sizeByKey(w.size).label).join(', ');
   };
   const towelsPayload = i => i.towels.map(w => ({ color: w.color, size: w.size }));
@@ -113,7 +113,7 @@
       pending = await api('/api/orders/prepare', { lang: document.documentElement.lang,
         customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
         delivery: co.method === 'pickup' ? { method: 'pickup' } : { method: 'ship', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim() },
-        items: cart.map(i => ({ pack: i.pack, towels: towelsPayload(i), qty: i.qty })), coupon: coupon ? coupon.code : undefined });
+        items: cart.map(i => ({ pack: i.pack, gift: i.gift || undefined, towels: towelsPayload(i), qty: i.qty })), coupon: coupon ? coupon.code : undefined });
       showSwish();
     } catch (x) { msg.className = 'co-msg err'; msg.textContent = apiError(x); }
     btn.disabled = false;
@@ -155,7 +155,7 @@
     if (!cart.length) { coupon = null; saveCoupon(); render(); couponUi(); return; }
     cbtn.disabled = true;
     try {
-      const r = await api('/api/coupons/validate', { code, items: cart.map(i => ({ pack: i.pack, towels: towelsPayload(i), qty: i.qty })) });
+      const r = await api('/api/coupons/validate', { code, items: cart.map(i => ({ pack: i.pack, gift: i.gift || undefined, towels: towelsPayload(i), qty: i.qty })) });
       coupon = { code: r.code, discount: r.discount }; saveCoupon();
     } catch (x) {
       const had = !!coupon; coupon = null; saveCoupon();
@@ -176,11 +176,11 @@
   const refreshCoupon = () => { let c = coupon ? coupon.code : null; try { c = c || localStorage.getItem(CKEY); } catch (e) {} if (c) checkCoupon(c, true); };
 
   /* ---------- cart wiring ---------- */
-  window.SleekCart = { add(list, pack) { // list = [{ color, size }] (entries of PRODUCT.colors / PRODUCT.sizes), one per towel in the pack
-    const P = window.PRODUCT; pack = pack || 1;
+  window.SleekCart = { add(list, pack, gift) { // list = [{ color, size }] (entries of PRODUCT.colors / PRODUCT.sizes), one per towel in the pack
+    const P = window.PRODUCT; pack = pack || 1; gift = !!gift;
     const towels = list.map(w => ({ color: w.color.key, size: w.size.key })), key = towels.map(w => w.color + '.' + w.size).sort().join('+');
-    const id = P.key + '-p' + pack + '-' + key, ex = cart.find(i => i.id === id);
-    if (ex) ex.qty++; else cart.push({ id, pack, towels, price: P.packPrice(list.map(w => w.size)), weight: P.weightG * pack, qty: 1 });
+    const id = P.key + '-p' + pack + '-' + key + (gift ? '-gift' : ''), ex = cart.find(i => i.id === id);
+    if (ex) ex.qty++; else cart.push({ id, pack, gift, towels, price: P.packPrice(list.map(w => w.size), gift), weight: P.weightG * pack, qty: 1 });
     save(); render(); open(true); refreshCoupon();
   } };
   $('cartItems').addEventListener('click', e => {

@@ -164,3 +164,9 @@ footer { background:rgba(18,8,6,.85); border-top:1px solid rgba(201,168,122,.1);
 .pv-chip { flex:1; min-width:58px; padding:8px 6px; background:transparent; border:1px solid rgba(201,168,122,.2); color:var(--cream); font:inherit; font-size:13px; cursor:pointer; text-align:center; }
 .pv-chip small { display:block; font-size:10px; color:var(--text-dim); }
 .pv-chip.on { border-color:var(--gold); background:rgba(201,168,122,.1); }
+.pv-packs button:last-child:nth-child(odd) { grid-column:1 / -1; }
+.pv-gift { display:flex; gap:14px; align-items:center; border:1px solid rgba(201,168,122,.25); background:rgba(201,168,122,.05); padding:10px 14px 10px 10px; margin-bottom:20px; }
+.pv-gift img { width:84px; height:88px; object-fit:cover; flex:none; }
+.pv-gift-k { font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+.pv-gift-t { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--cream); line-height:1.1; }
+.pv-gift-x { font-size:12px; color:var(--text-dim); margin-top:4px; }
