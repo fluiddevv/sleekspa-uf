@@ -5,6 +5,8 @@ window.PRODUCT = {
   basePrice: 249,          // SEK, size S with 3 buttons
   baseButtons: 3,
   pricePerExtraButton: 10, // SEK per button above baseButtons
+  packs: [1, 2],           // towels per pack
+  packBase: { 2: 400 },    // SEK for a 2-pack at the base size (instead of 2 x basePrice)
   weightG: 400,            // grams per towel - placeholder
   colors: [
     { key: 'black', hex: '#1c1a19', image: 'assets/towel-black.jpg' },
@@ -18,5 +20,5 @@ window.PRODUCT = {
     { key: 'sxl', label: 'S–XL', buttons: 10 }
   ],
   extra(size) { return (size.buttons - this.baseButtons) * this.pricePerExtraButton; },
-  priceFor(size) { return this.basePrice + this.extra(size); }
+  priceFor(size, pack) { pack = pack || 1; return pack === 1 ? this.basePrice + this.extra(size) : this.packBase[pack] + pack * this.extra(size); }
 };

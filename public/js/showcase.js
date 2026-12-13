@@ -3,7 +3,7 @@
   const P = window.PRODUCT, C = P.colors;
   const $ = id => document.getElementById(id);
   const t = k => (I18N[document.documentElement.lang] || I18N.sv)[k];
-  let idx = 0, sz = 0;
+  let idx = 0, sz = 0, pack = 1;
 
   C.forEach(c => { new Image().src = c.image; }); // preload so switching is instant
 
@@ -15,18 +15,26 @@
     $('pvName').textContent = t('prod_towel');
     $('pvColor').textContent = name;
     $('pvImg').alt = t('prod_towel') + ' – ' + name;
-    $('pvPrice').textContent = P.priceFor(P.sizes[sz]);
+    $('pvPrice').textContent = P.priceFor(P.sizes[sz], pack);
+    renderPacks();
     renderSizes();
     $('pvNote').textContent = t('sz_note').replace('{base}', P.basePrice).replace('{n}', P.baseButtons).replace('{per}', P.pricePerExtraButton);
     document.querySelectorAll('.pv-swatch').forEach((b, i) => { b.setAttribute('aria-label', t('color_' + C[i].key)); });
     document.querySelectorAll('.pv-thumb').forEach((b, i) => { b.setAttribute('aria-label', t('color_' + C[i].key)); });
+  }
+  function renderPacks() {
+    $('pvPacks').innerHTML = P.packs.map(n => {
+      return '<button type="button" class="pv-size' + (n === pack ? ' on' : '') + '" role="radio" aria-checked="' + (n === pack) + '" data-n="' + n + '">' +
+        '<span class="pv-size-main"><b>' + t('pack_' + n) + '</b>' + (n > 1 ? '<small>' + t('pack_save').replace('{n}', n * P.basePrice - P.priceFor(P.sizes[0], n)) + '</small>' : '') + '</span>' +
+        '<span class="pv-size-price"><b>' + P.priceFor(P.sizes[sz], n) + ' kr</b></span></button>';
+    }).join('');
   }
   function renderSizes() {
     $('pvSizes').innerHTML = P.sizes.map((s, i) => {
       const x = P.extra(s);
       return '<button type="button" class="pv-size' + (i === sz ? ' on' : '') + '" role="radio" aria-checked="' + (i === sz) + '" data-i="' + i + '">' +
         '<span class="pv-size-main"><b>' + s.label + '</b><small>' + t('sz_buttons').replace('{n}', s.buttons) + '</small></span>' +
-        '<span class="pv-size-price"><b>' + (x ? '+' + x + ' kr' : t('sz_base')) + '</b><small>' + P.priceFor(s) + ' kr</small></span></button>';
+        '<span class="pv-size-price"><b>' + (x ? '+' + x * pack + ' kr' : t('sz_base')) + '</b><small>' + P.priceFor(s, pack) + ' kr</small></span></button>';
     }).join('');
   }
   function show(i) {
@@ -45,8 +53,9 @@
   let x0 = null; // swipe on the photo
   $('pvStage').addEventListener('pointerdown', e => { x0 = e.clientX; });
   $('pvStage').addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 45) show(idx + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  $('pvPacks').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { pack = +b.dataset.n; labels(); } });
   $('pvSizes').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { sz = +b.dataset.i; labels(); } });
-  $('pvAdd').addEventListener('click', () => window.SleekCart.add(C[idx], P.sizes[sz]));
+  $('pvAdd').addEventListener('click', () => window.SleekCart.add(C[idx], P.sizes[sz], pack));
   document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', labels));
 
   $('pvImg').src = C[0].image; show(0);

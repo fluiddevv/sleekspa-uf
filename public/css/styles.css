@@ -149,3 +149,4 @@ footer { background:rgba(18,8,6,.85); border-top:1px solid rgba(201,168,122,.1);
   .footer-bottom { flex-direction:column; gap:16px; }
 }
 @media (prefers-reduced-motion:reduce) { .reveal{transition:none} html{scroll-behavior:auto} }
+.pv-packs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
