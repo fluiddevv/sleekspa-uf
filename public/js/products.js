@@ -20,5 +20,6 @@ window.PRODUCT = {
     { key: 'sxl', label: 'S–XL', buttons: 10 }
   ],
   extra(size) { return (size.buttons - this.baseButtons) * this.pricePerExtraButton; },
+  packPrice(sizes) { const n = sizes.length; return (n === 1 ? this.basePrice : this.packBase[n]) + sizes.reduce((a, s) => a + this.extra(s), 0); }, // each towel in a pack has its own size
   priceFor(size, pack) { pack = pack || 1; return pack === 1 ? this.basePrice + this.extra(size) : this.packBase[pack] + pack * this.extra(size); }
 };
