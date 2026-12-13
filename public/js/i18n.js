@@ -3,7 +3,7 @@ const I18N = {
   sv: {
     title:'SleekSpa UF', nav_products:'Produkter', nav_story:'Om Oss', nav_contact:'Kontakt', nav_title:'Navigera',
     cart:'Varukorg', add_to_cart:'Lägg i varukorg', cart_total:'Totalt', checkout:'Till kassan', cart_empty:'Din varukorg är tom.', remove:'Ta bort',
-    cart_subtotal:'Varor', prices_note:'Alla priser i SEK.', co_contact:'Kontaktuppgifter', co_name:'Namn', co_email:'E-post', co_phone:'Telefonnummer', co_delivery:'Leverans',
+    cart_subtotal:'Varor', coupon_label:'Rabattkod', coupon_ph:'Ange kod', coupon_apply:'Använd', coupon_remove:'Ta bort', coupon_applied:'Rabattkod {code} används', coupon_code:'Rabattkod {code}', api_invalid_coupon:'Ogiltig rabattkod.', api_expired_coupon:'Rabattkoden har gått ut.', api_empty_cart:'Varukorgen är tom.', prices_note:'Alla priser i SEK.', co_contact:'Kontaktuppgifter', co_name:'Namn', co_email:'E-post', co_phone:'Telefonnummer', co_delivery:'Leverans',
     co_pickup:'Hämta i skolan', co_pickup_sub:'Kostnadsfri avhämtning för elever och personal', co_free:'Gratis',
     co_ship:'Frakt i Sverige', co_ship_sub:'Tillfälligt otillgänglig', co_ship_off:'Frakt är tillfälligt otillgänglig – just nu går det bara att hämta i skolan. Vill du ha frakt? Skicka ett DM på Instagram: <a href="https://instagram.com/sleekspauf" target="_blank" rel="noopener">@sleekspauf</a>.', co_country:'Land', co_sweden:'Sverige',
     co_postal:'Postnummer', co_postal_hint:'Ange ditt postnummer (5 siffror) för att se fraktalternativ.', co_bad_postal:'Ogiltigt svenskt postnummer – använd formatet 123 45.',
@@ -34,7 +34,7 @@ const I18N = {
   en: {
     title:'SleekSpa UF', nav_products:'Products', nav_story:'About Us', nav_contact:'Contact', nav_title:'Navigate',
     cart:'Cart', add_to_cart:'Add to cart', cart_total:'Total', checkout:'Checkout', cart_empty:'Your cart is empty.', remove:'Remove',
-    cart_subtotal:'Items', prices_note:'All prices in SEK.', co_contact:'Contact details', co_name:'Name', co_email:'Email', co_phone:'Phone number', co_delivery:'Delivery',
+    cart_subtotal:'Items', coupon_label:'Coupon code', coupon_ph:'Enter code', coupon_apply:'Apply', coupon_remove:'Remove', coupon_applied:'Coupon {code} applied', coupon_code:'Coupon {code}', api_invalid_coupon:'Invalid coupon code.', api_expired_coupon:'This coupon has expired.', api_empty_cart:'Your cart is empty.', prices_note:'All prices in SEK.', co_contact:'Contact details', co_name:'Name', co_email:'Email', co_phone:'Phone number', co_delivery:'Delivery',
     co_pickup:'Pick up at school', co_pickup_sub:'Free pickup for students and staff', co_free:'Free',
     co_ship:'Shipping in Sweden', co_ship_sub:'Temporarily unavailable', co_ship_off:'Shipping is temporarily unavailable – for now only pickup at school is possible. Want shipping? Send us a DM on Instagram: <a href="https://instagram.com/sleekspauf" target="_blank" rel="noopener">@sleekspauf</a>.', co_country:'Country', co_sweden:'Sweden',
     co_postal:'Postal code', co_postal_hint:'Enter your postal code (5 digits) to see shipping options.', co_bad_postal:'Invalid Swedish postal code – use the format 123 45.',

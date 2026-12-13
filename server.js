@@ -18,6 +18,7 @@ http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost'), p = u.pathname;
     if (req.method === 'POST' && p === '/api/orders/prepare') return await h.prepare(req, res);
+    if (req.method === 'POST' && p === '/api/coupons/validate') return await h.coupon(req, res);
     if (p === '/api/orders/confirm' && (req.method === 'GET' || req.method === 'POST')) return await h.confirm(req, res, u.searchParams, req.method === 'POST');
     let m;
     if (req.method === 'POST' && (m = p.match(/^\/api\/orders\/(UF-[A-Z0-9]{4})\/submit$/))) return await h.submit(req, res, m[1]);

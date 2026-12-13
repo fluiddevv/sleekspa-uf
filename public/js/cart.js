@@ -16,6 +16,9 @@
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
   const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
   const co = { method: null, postal: null };
+  let coupon = null; // { code, discount } - preview only; the server recomputes the real discount when the order is created
+  const discount = () => coupon ? Math.min(coupon.discount, Math.max(itemsTotal() - 1, 0)) : 0;
+  const payable = () => itemsTotal() - discount();
 
   function open(v) { drawer.classList.toggle('open', v); overlay.classList.toggle('open', v); drawer.setAttribute('aria-hidden', !v); if (!v) showView('cart'); }
   function showView(v) { for (const n of ['cart', 'co', 'sw', 'done']) $(n + 'View').hidden = n !== v; if (v === 'co') renderCheckout(); }
@@ -24,6 +27,7 @@
     const n = cart.reduce((a, i) => a + i.qty, 0);
     $('cartCount').textContent = n;
     $('cartTotal').textContent = kr(itemsTotal());
+    $('cartDiscountRow').hidden = !coupon; if (coupon) { $('cartDiscountLabel').textContent = t('coupon_code', { code: coupon.code }); $('cartDiscount').textContent = '−' + kr(discount()); }
     $('cartCheckout').disabled = !n;
     $('cartItems').innerHTML = n ? cart.map(i => '<div class="cart-item"><div class="cart-item-name">' + esc(itemName(i)) + '</div><div class="cart-item-price">' + kr(i.price * i.qty) + '</div>' +
       '<div class="cart-qty"><button type="button" data-act="dec" data-id="' + esc(i.id) + '">&minus;</button><span>' + i.qty + '</span><button type="button" data-act="inc" data-id="' + esc(i.id) + '">+</button></div>' +
@@ -53,7 +57,8 @@
     const sc = shipCost();
     $('coItems').textContent = kr(itemsTotal());
     $('coShipCost').textContent = sc === null ? '—' : (sc === 0 ? t('co_free') : kr(sc));
-    $('coTotal').textContent = kr(itemsTotal() + (sc || 0));
+    $('coDiscountRow').hidden = !coupon; if (coupon) { $('coDiscountLabel').textContent = t('coupon_code', { code: coupon.code }); $('coDiscount').textContent = '−' + kr(discount()); }
+    $('coTotal').textContent = kr(payable() + (sc || 0));
   }
   const phoneOk = v => { const d = v.replace(/[\s\-()]/g, ''); return /^\+?\d{7,15}$/.test(d); };
 
@@ -102,7 +107,7 @@
       pending = await api('/api/orders/prepare', { lang: document.documentElement.lang,
         customer: { name: $('coName').value.trim(), email: $('coEmail').value.trim(), phone: $('coPhone').value.trim() },
         delivery: co.method === 'pickup' ? { method: 'pickup' } : { method: 'ship', postal_code: co.postal, street: $('coStreet').value.trim(), city: $('coCity').value.trim() },
-        items: cart.map(i => ({ color: i.color, size: i.size, qty: i.qty })) });
+        items: cart.map(i => ({ color: i.color, size: i.size, qty: i.qty })), coupon: coupon ? coupon.code : undefined });
       showSwish();
     } catch (x) { msg.className = 'co-msg err'; msg.textContent = apiError(x); }
     btn.disabled = false;
@@ -133,17 +138,48 @@
   $('doneClose').addEventListener('click', () => open(false));
   $('doneBtn').addEventListener('click', () => open(false));
 
+  /* ---------- coupon / affiliate codes ---------- */
+  const CKEY = 'sleekspa-coupon', cin = $('couponInput'), cmsg = $('couponMsg'), cbtn = $('couponApply');
+  const saveCoupon = () => { try { coupon ? localStorage.setItem(CKEY, coupon.code) : localStorage.removeItem(CKEY); } catch (e) {} };
+  function couponUi() {
+    cin.readOnly = !!coupon; cbtn.textContent = t(coupon ? 'coupon_remove' : 'coupon_apply'); cbtn.dataset.mode = coupon ? 'remove' : 'apply';
+    if (coupon) { cin.value = coupon.code; cmsg.className = 'coupon-msg ok'; cmsg.textContent = t('coupon_applied', { code: coupon.code }); }
+  }
+  async function checkCoupon(code, quiet) { // validates against the server using the current cart
+    if (!cart.length) { coupon = null; saveCoupon(); render(); couponUi(); return; }
+    cbtn.disabled = true;
+    try {
+      const r = await api('/api/coupons/validate', { code, items: cart.map(i => ({ color: i.color, size: i.size, qty: i.qty })) });
+      coupon = { code: r.code, discount: r.discount }; saveCoupon();
+    } catch (x) {
+      const had = !!coupon; coupon = null; saveCoupon();
+      if (!quiet || had) { cmsg.className = 'coupon-msg err'; cmsg.textContent = apiError(x); }
+    }
+    cbtn.disabled = false; render(); couponUi();
+  }
+  $('couponForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (coupon) { coupon = null; saveCoupon(); cin.value = ''; cmsg.textContent = ''; render(); couponUi(); return; }
+    const v = cin.value.trim(); if (!v) return; cmsg.className = 'coupon-msg'; cmsg.textContent = ''; checkCoupon(v);
+  });
+  // affiliate links: https://yoursite/?ref=CODE (or ?coupon=CODE) remembers the code and applies it at the cart
+  try {
+    const q = new URLSearchParams(location.search), ref = q.get('ref') || q.get('coupon');
+    if (ref) localStorage.setItem(CKEY, ref.slice(0, 40));
+  } catch (e) {}
+  const refreshCoupon = () => { let c = coupon ? coupon.code : null; try { c = c || localStorage.getItem(CKEY); } catch (e) {} if (c) checkCoupon(c, true); };
+
   /* ---------- cart wiring ---------- */
   window.SleekCart = { add(color, size) { // color/size = entries of PRODUCT.colors / PRODUCT.sizes
     const P = window.PRODUCT, id = P.key + '-' + color.key + '-' + size.key, ex = cart.find(i => i.id === id);
     if (ex) ex.qty++; else cart.push({ id, color: color.key, size: size.key, price: P.priceFor(size), weight: P.weightG, qty: 1 });
-    save(); render(); open(true);
+    save(); render(); open(true); refreshCoupon();
   } };
   $('cartItems').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const i = cart.find(x => x.id === b.dataset.id); if (!i) return;
     if (b.dataset.act === 'inc') i.qty++; else if (b.dataset.act === 'dec') i.qty--; else i.qty = 0;
-    cart = cart.filter(x => x.qty > 0); save(); render();
+    cart = cart.filter(x => x.qty > 0); save(); render(); refreshCoupon();
   });
   $('cartCheckout').addEventListener('click', () => showView('co'));
   $('coBack').addEventListener('click', () => showView('cart'));
@@ -152,6 +188,7 @@
   $('coClose').addEventListener('click', () => open(false));
   overlay.addEventListener('click', () => open(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
-  document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', render));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => { render(); couponUi(); }));
   render();
+  try { const saved = localStorage.getItem(CKEY); if (saved) { cin.value = saved; if (cart.length) checkCoupon(saved, true); } } catch (e) {}
 })();

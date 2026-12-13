@@ -42,7 +42,16 @@
   <div class="cart-head"><h3 data-i18n="cart"></h3><button type="button" class="cart-close" id="cartClose" aria-label="Close">&times;</button></div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-foot">
+    <form class="coupon" id="couponForm" autocomplete="off">
+      <label class="coupon-label" for="couponInput" data-i18n="coupon_label"></label>
+      <div class="coupon-row">
+        <input id="couponInput" maxlength="40" autocapitalize="characters" spellcheck="false" data-i18n-ph="coupon_ph">
+        <button type="submit" class="coupon-apply" id="couponApply" data-i18n="coupon_apply"></button>
+      </div>
+      <p class="coupon-msg" id="couponMsg" role="status"></p>
+    </form>
     <div class="cart-total"><span data-i18n="cart_subtotal"></span><span id="cartTotal">0 kr</span></div>
+    <div class="cart-total cart-discount" id="cartDiscountRow" hidden><span id="cartDiscountLabel"></span><span id="cartDiscount"></span></div>
     <button type="button" class="cart-checkout" id="cartCheckout" data-i18n="checkout"></button>
     <p class="cart-note" data-i18n="prices_note"></p>
   </div>
@@ -74,6 +83,7 @@
     </fieldset>
     <div class="co-summary">
       <div><span data-i18n="cart_subtotal"></span><span id="coItems">0 kr</span></div>
+      <div id="coDiscountRow" hidden><span id="coDiscountLabel"></span><span id="coDiscount"></span></div>
       <div><span data-i18n="co_shipping"></span><span id="coShipCost">—</span></div>
       <div class="tot"><span data-i18n="cart_total"></span><span id="coTotal">0 kr</span></div>
       <p class="cart-note" data-i18n="prices_note"></p>

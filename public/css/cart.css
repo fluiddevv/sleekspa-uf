@@ -69,3 +69,13 @@ button.btn-card { cursor:var(--arrow); }
   .cart-items, .co-body { padding-left:20px; padding-right:20px; }
 }
 .co-disabled{opacity:.5;cursor:not-allowed}.co-hint a{color:var(--gold)}
+.coupon { margin-bottom:18px; }
+.coupon-label { display:block; font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.coupon-row { display:flex; gap:8px; }
+.coupon-row input { flex:1; min-width:0; background:rgba(255,255,255,.04); border:1px solid rgba(201,168,122,.25); color:var(--cream); padding:11px 12px; font:inherit; font-size:14px; letter-spacing:.1em; text-transform:uppercase; }
+.coupon-row input:read-only { opacity:.7; }
+.coupon-apply { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:0 18px; font:inherit; font-size:11px; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; }
+.coupon-apply:disabled { opacity:.5; cursor:wait; }
+.coupon-msg { min-height:16px; margin-top:6px; font-size:12px; color:var(--text-dim); }
+.coupon-msg.ok { color:#9bc79b; } .coupon-msg.err { color:#e08a7a; }
+.cart-discount { color:#9bc79b; font-size:14px; }
