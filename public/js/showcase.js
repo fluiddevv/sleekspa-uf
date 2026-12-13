@@ -2,6 +2,8 @@
 (function () {
   const P = window.PRODUCT, C = P.colors;
   const $ = id => document.getElementById(id);
+  const was = (size, n) => n * P.priceFor(size, 1); // normal price: n single towels
+  const priceHtml = (size, n) => n > 1 ? '<s class="was">' + was(size, n) + ' kr</s> ' + P.priceFor(size, n) + ' kr' : P.priceFor(size, n) + ' kr';
   const t = k => (I18N[document.documentElement.lang] || I18N.sv)[k];
   let idx = 0, sz = 0, pack = 1;
 
@@ -15,7 +17,7 @@
     $('pvName').textContent = t('prod_towel');
     $('pvColor').textContent = name;
     $('pvImg').alt = t('prod_towel') + ' – ' + name;
-    $('pvPrice').textContent = P.priceFor(P.sizes[sz], pack);
+    $('pvPrice').innerHTML = (pack > 1 ? '<s class="was">' + was(P.sizes[sz], pack) + '</s> ' : '') + P.priceFor(P.sizes[sz], pack);
     renderPacks();
     renderSizes();
     $('pvNote').textContent = t('sz_note').replace('{base}', P.basePrice).replace('{n}', P.baseButtons).replace('{per}', P.pricePerExtraButton);
@@ -26,7 +28,7 @@
     $('pvPacks').innerHTML = P.packs.map(n => {
       return '<button type="button" class="pv-size' + (n === pack ? ' on' : '') + '" role="radio" aria-checked="' + (n === pack) + '" data-n="' + n + '">' +
         '<span class="pv-size-main"><b>' + t('pack_' + n) + '</b>' + (n > 1 ? '<small>' + t('pack_save').replace('{n}', n * P.basePrice - P.priceFor(P.sizes[0], n)) + '</small>' : '') + '</span>' +
-        '<span class="pv-size-price"><b>' + P.priceFor(P.sizes[sz], n) + ' kr</b></span></button>';
+        '<span class="pv-size-price"><b>' + priceHtml(P.sizes[sz], n) + '</b></span></button>';
     }).join('');
   }
   function renderSizes() {
@@ -34,7 +36,7 @@
       const x = P.extra(s);
       return '<button type="button" class="pv-size' + (i === sz ? ' on' : '') + '" role="radio" aria-checked="' + (i === sz) + '" data-i="' + i + '">' +
         '<span class="pv-size-main"><b>' + s.label + '</b><small>' + t('sz_buttons').replace('{n}', s.buttons) + '</small></span>' +
-        '<span class="pv-size-price"><b>' + (x ? '+' + x * pack + ' kr' : t('sz_base')) + '</b><small>' + P.priceFor(s, pack) + ' kr</small></span></button>';
+        '<span class="pv-size-price"><b>' + (x ? '+' + x * pack + ' kr' : t('sz_base')) + '</b><small>' + priceHtml(s, pack) + '</small></span></button>';
     }).join('');
   }
   function show(i) {
