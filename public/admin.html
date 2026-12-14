@@ -53,7 +53,7 @@
   let pw = sessionStorage.getItem('sleekspa-admin') || '', orders = [], tab = 'active', timer = null;
   const state = o => o.fulfilledAt ? 'done' : o.status === 'PAID' ? 'paid' : 'pending';
   const LABEL = { pending: 'Awaiting payment check', paid: 'Paid – to hand over', done: 'Handed over' };
-  const TABS = [['active', 'Active', o => state(o) !== 'done'], ['pending', 'Awaiting payment', o => state(o) === 'pending'], ['paid', 'Paid – to hand over', o => state(o) === 'paid'], ['done', 'Handed over', o => state(o) === 'done'], ['all', 'All', () => true]];
+  const TABS = [['active', 'Active', o => state(o) !== 'done'], ['pending', 'Awaiting payment', o => state(o) === 'pending'], ['paid', 'Paid – to hand over', o => state(o) === 'paid'], ['done', 'Handed over', o => state(o) === 'done'], ['all', 'All', () => true], ['aff', 'Affiliates', () => false]];
 
   async function api(path, body) {
     const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -71,8 +71,21 @@
   }
   function render() {
     $('tabs').innerHTML = TABS.map(([k, l, f]) => '<button class="tab' + (k === tab ? ' on' : '') + '" data-t="' + k + '">' + l + '<b>' + orders.filter(f).length + '</b></button>').join('');
+    if (tab === 'aff') { $('list').innerHTML = affiliates(); return; }
     const f = TABS.find(t => t[0] === tab)[2], rows = orders.filter(f);
     $('list').innerHTML = rows.length ? rows.map(card).join('') : '<p class="empty">No orders here.</p>';
+  }
+  function affiliates() { // per coupon code: how many orders / how much sales it brought in (only paid orders count as sales)
+    const by = {};
+    for (const o of orders) if (o.coupon && o.coupon.code) {
+      const a = by[o.coupon.code] = by[o.coupon.code] || { code: o.coupon.code, who: o.coupon.affiliate || '', paid: 0, sales: 0, disc: 0, pending: 0 };
+      if (o.status === 'PAID') { a.paid++; a.sales += o.total; a.disc += o.discount || 0; } else a.pending++;
+    }
+    const rows = Object.values(by).sort((a, b) => b.sales - a.sales);
+    if (!rows.length) return '<p class="empty">No orders have used a coupon code yet.</p>';
+    return '<div class="card"><table><tr><td><span class="lbl">Code</span></td><td style="text-align:center"><span class="lbl">Paid orders</span></td><td style="text-align:center"><span class="lbl">Awaiting</span></td><td style="text-align:right"><span class="lbl">Sales</span></td><td style="text-align:right"><span class="lbl">Discount given</span></td></tr>' +
+      rows.map(a => '<tr class="sum"><td><b style="color:#f4efe8">' + esc(a.code) + '</b>' + (a.who ? '<br><small>' + esc(a.who) + '</small>' : '') + '</td><td style="text-align:center">' + a.paid + '</td><td style="text-align:center">' + a.pending + '</td><td>' + kr(a.sales) + '</td><td>' + kr(a.disc) + '</td></tr>').join('') +
+      '</table><p style="font-size:12px;margin:12px 0 0">Sales = what customers paid (after the discount) on paid orders only. Orders still awaiting your payment check are not counted yet.</p></div>';
   }
   function card(o) {
     const s = state(o), d = o.delivery || {}, c = o.customer || {};

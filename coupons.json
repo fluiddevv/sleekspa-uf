@@ -1,5 +1,6 @@
 {
   "_note": "Coupon / affiliate codes. Key = the code (UPPERCASE, A-Z 0-9 - _). type: 'percent' (value 1-100) or 'fixed' (value in SEK). Discount applies to the items only, never to shipping. Optional: active (false disables), expires (YYYY-MM-DD, last valid day), affiliate (who gets credit, shown in the order emails). The server prices everything - the browser is never trusted. Add real codes below; keys starting with _ are ignored.",
   "DECEMBER5": { "type": "percent", "value": 5 },
+  "DANYLO10": { "type": "percent", "value": 10, "affiliate": "Danylo" },
   "_example": { "type": "percent", "value": 10, "affiliate": "Example Influencer", "expires": "2030-12-31", "active": true }
 }
