@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SleekSpa UF – Orders</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#120806; --panel:#1d0e08; --line:rgba(201,168,122,.22); --gold:#c9a87a; --cream:#f4efe8; --dim:#a8917b; --ok:#8fc59a; --warn:#e3b26a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--dim); font:15px/1.5 Helvetica,Arial,sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-weight:400; font-size:20px; letter-spacing:.2em; text-transform:uppercase; color:var(--cream); } h1 span { color:var(--gold); }
+  main { max-width:900px; margin:0 auto; padding:24px 16px 80px; }
+  button { font:inherit; cursor:pointer; }
+  .btn { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:9px 16px; font-size:12px; letter-spacing:.15em; text-transform:uppercase; }
+  .btn:hover { background:rgba(201,168,122,.12); } .btn:disabled { opacity:.5; cursor:wait; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+  .tab { background:transparent; border:1px solid var(--line); color:var(--dim); padding:8px 14px; font-size:13px; }
+  .tab.on { border-color:var(--gold); color:var(--cream); background:rgba(201,168,122,.08); } .tab b { color:var(--gold); font-weight:400; margin-left:4px; }
+  .card { background:var(--panel); border:1px solid var(--line); padding:18px 20px; margin-bottom:14px; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline; }
+  .ref { font-size:18px; color:var(--cream); letter-spacing:.08em; }
+  .badge { font-size:11px; letter-spacing:.15em; text-transform:uppercase; padding:3px 10px; border:1px solid currentColor; }
+  .b-pending { color:var(--warn); } .b-paid { color:var(--ok); } .b-done { color:var(--dim); }
+  .meta { font-size:13px; margin:6px 0 12px; } .meta a { color:var(--gold); text-decoration:none; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:5px 0; vertical-align:top; } td:last-child { text-align:right; white-space:nowrap; color:var(--cream); }
+  tr.sum td { border-top:1px solid var(--line); padding-top:8px; } tr.sum.t td { color:var(--cream); font-size:16px; }
+  .row2 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:14px; align-items:flex-end; }
+  .deliv { font-size:13px; }
+  .lbl { font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:2px; }
+  .empty, .msg { text-align:center; padding:40px 0; } .err { color:#e08a7a; }
+  #login { max-width:340px; margin:18vh auto; text-align:center; } #login input { width:100%; padding:12px; margin:14px 0; background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--cream); font:inherit; }
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>Sleek<span>Spa</span> UF</h1>
+  <form id="loginForm"><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" autofocus><button class="btn" type="submit">Sign in</button></form>
+  <p class="err" id="loginErr"></p>
+</div>
+<div id="app" hidden>
+  <header><h1>Sleek<span>Spa</span> · Orders</h1><div><button class="btn" id="refresh">Refresh</button> <button class="btn" id="logout">Sign out</button></div></header>
+  <main><div class="tabs" id="tabs"></div><div id="list"></div></main>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const kr = n => (Math.round(n * 100) / 100) + ' kr';
+  const fmt = iso => iso ? new Date(iso).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  let pw = sessionStorage.getItem('sleekspa-admin') || '', orders = [], tab = 'active', timer = null;
+  const state = o => o.fulfilledAt ? 'done' : o.status === 'PAID' ? 'paid' : 'pending';
+  const LABEL = { pending: 'Awaiting payment check', paid: 'Paid – to hand over', done: 'Handed over' };
+  const TABS = [['active', 'Active', o => state(o) !== 'done'], ['pending', 'Awaiting payment', o => state(o) === 'pending'], ['paid', 'Paid – to hand over', o => state(o) === 'paid'], ['done', 'Handed over', o => state(o) === 'done'], ['all', 'All', () => true]];
+
+  async function api(path, body) {
+    const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'http_' + r.status); e.code = r.status; throw e; }
+    return j;
+  }
+  function show(loggedIn) { $('login').hidden = loggedIn; $('app').hidden = !loggedIn; clearInterval(timer); if (loggedIn) timer = setInterval(load, 60000); }
+  async function load() {
+    try { orders = (await api('/api/admin/orders')).orders; show(true); render(); }
+    catch (e) {
+      if (e.code === 401 || e.code === 503 || e.code === 429) { show(false); $('loginErr').textContent = e.code === 401 ? (pw ? 'Wrong password.' : '') : e.code === 503 ? 'Admin is not set up yet: add ADMIN_PASSWORD in your environment variables.' : 'Too many attempts - wait a minute.'; if (e.code === 401) { pw = ''; sessionStorage.removeItem('sleekspa-admin'); } }
+      else { show(true); $('list').innerHTML = '<p class="msg err">Could not load orders (' + esc(e.message) + ').</p>'; }
+    }
+  }
+  function render() {
+    $('tabs').innerHTML = TABS.map(([k, l, f]) => '<button class="tab' + (k === tab ? ' on' : '') + '" data-t="' + k + '">' + l + '<b>' + orders.filter(f).length + '</b></button>').join('');
+    const f = TABS.find(t => t[0] === tab)[2], rows = orders.filter(f);
+    $('list').innerHTML = rows.length ? rows.map(card).join('') : '<p class="empty">No orders here.</p>';
+  }
+  function card(o) {
+    const s = state(o), d = o.delivery || {}, c = o.customer || {};
+    const deliv = d.method === 'school_pickup' ? 'Pickup at school' : esc(c.name) + '<br>' + esc(d.street) + '<br>' + esc(d.postal_code) + ' ' + esc(d.city);
+    return '<div class="card"><div class="top"><span class="ref">' + esc(o.id) + '</span><span class="badge b-' + s + '">' + LABEL[s] + '</span></div>' +
+      '<div class="meta">Ordered ' + fmt(o.submittedAt || o.createdAt) + (o.paidAt ? ' · paid ' + fmt(o.paidAt) : '') + (o.fulfilledAt ? ' · handed over ' + fmt(o.fulfilledAt) : '') + '<br>' +
+      esc(c.name) + ' · <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a> · <a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a></div>' +
+      '<table>' + (o.items || []).map(i => '<tr><td>' + esc(i.nameEn || i.name) + ' × ' + i.qty + '</td><td>' + kr(i.price * i.qty) + '</td></tr>').join('') +
+      (o.discount ? '<tr class="sum"><td>Coupon ' + esc(o.coupon && o.coupon.code) + (o.coupon && o.coupon.affiliate ? ' (affiliate: ' + esc(o.coupon.affiliate) + ')' : '') + '</td><td>−' + kr(o.discount) + '</td></tr>' : '') +
+      '<tr class="sum"><td>' + (o.shipping ? 'Shipping' : 'Delivery') + '</td><td>' + (o.shippingTotal ? kr(o.shippingTotal) : 'Free') + '</td></tr>' +
+      '<tr class="sum t"><td>Total</td><td>' + kr(o.total) + '</td></tr></table>' +
+      '<div class="row2"><div class="deliv"><span class="lbl">Delivery</span>' + deliv + '</div>' +
+      (s === 'done' ? '<button class="btn" data-ref="' + esc(o.id) + '" data-done="0">Undo</button>' : s === 'paid' ? '<button class="btn" data-ref="' + esc(o.id) + '" data-done="1">Mark as handed over</button>' : '') + '</div></div>';
+  }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); } });
+  $('list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-ref]'); if (!b) return; b.disabled = true;
+    try { const r = await api('/api/admin/fulfil', { ref: b.dataset.ref, done: b.dataset.done === '1' }); orders = orders.map(o => o.id === r.order.id ? r.order : o); render(); }
+    catch (x) { b.disabled = false; alert('Could not update the order (' + x.message + ').'); }
+  });
+  $('refresh').addEventListener('click', load);
+  $('logout').addEventListener('click', () => { pw = ''; sessionStorage.removeItem('sleekspa-admin'); show(false); });
+  $('loginForm').addEventListener('submit', e => { e.preventDefault(); pw = $('pw').value; sessionStorage.setItem('sleekspa-admin', pw); $('pw').value = ''; $('loginErr').textContent = ''; load(); });
+  pw ? load() : show(false);
+})();
+</script>
+</body>
+</html>

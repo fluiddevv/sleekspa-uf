@@ -18,13 +18,15 @@ http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost'), p = u.pathname;
     if (req.method === 'POST' && p === '/api/orders/prepare') return await h.prepare(req, res);
+    if (req.method === 'GET' && p === '/api/admin/orders') return await h.adminOrders(req, res);
+    if (req.method === 'POST' && p === '/api/admin/fulfil') return await h.adminFulfil(req, res);
     if (req.method === 'POST' && p === '/api/coupons/validate') return await h.coupon(req, res);
     if (p === '/api/orders/confirm' && (req.method === 'GET' || req.method === 'POST')) return await h.confirm(req, res, u.searchParams, req.method === 'POST');
     let m;
     if (req.method === 'POST' && (m = p.match(/^\/api\/orders\/(UF-[A-Z0-9]{4})\/submit$/))) return await h.submit(req, res, m[1]);
     if (req.method === 'GET' && (m = p.match(/^\/api\/orders\/(UF-[A-Z0-9]{4})\/qr$/))) return await h.qr(res, m[1]);
     if (req.method === 'GET') { // static files: only inside public/
-      const file = path.join(PUBLIC, p === '/' ? 'index.html' : decodeURIComponent(p));
+      const file = path.join(PUBLIC, p === '/' ? 'index.html' : p === '/admin' ? 'admin.html' : decodeURIComponent(p));
       const ext = path.extname(file).slice(1);
       if (file.startsWith(PUBLIC + path.sep) && TYPES[ext] && fs.existsSync(file)) { res.writeHead(200, { 'Content-Type': TYPES[ext] }); return res.end(fs.readFileSync(file)); }
     }
