@@ -17,7 +17,7 @@
   packagingG: 250,
 
   // Used if a product has no data-weight in index.html (grams).
-  defaultItemWeightG: 400,
+  defaultItemWeightG: 510,
 
   // Price per parcel by total parcel weight (packaging included).
   // maxG = heaviest weight (grams) this price covers. Keep them in ascending order.

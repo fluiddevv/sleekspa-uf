@@ -20,7 +20,7 @@
   const towelsPayload = i => i.towels.map(w => ({ color: w.color, size: w.size }));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const itemsTotal = () => cart.reduce((a, i) => a + i.qty * i.price, 0);
-  const itemsWeight = () => cart.reduce((a, i) => a + i.qty * (i.weight || SC.config.defaultItemWeightG), 0);
+  const itemsWeight = () => cart.reduce((a, i) => a + i.qty * i.pack * (window.PRODUCT.weightG || SC.config.defaultItemWeightG), 0); // from the current product weight, never a stale value saved in the cart
   const co = { method: null, postal: null };
   let coupon = null; // { code, discount } - preview only; the server recomputes the real discount when the order is created
   const discount = () => coupon ? Math.min(coupon.discount, Math.max(itemsTotal() - 1, 0)) : 0;

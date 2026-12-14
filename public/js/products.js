@@ -8,7 +8,7 @@ window.PRODUCT = {
   packs: [1, 2, 4],           // towels per pack
   giftBase: 350,           // SEK: 1 towel (size S) in a gift box
   packBase: { 2: 449, 4: 799 }, // SEK for a pack at the base size (instead of n x basePrice)
-  weightG: 400,            // grams per towel - placeholder
+  weightG: 510,            // grams per towel
   colors: [
     { key: 'black', hex: '#1c1a19', image: 'assets/towel-black.jpg' },
     { key: 'white', hex: '#f1ede6', image: 'assets/towel-white.jpg' },
